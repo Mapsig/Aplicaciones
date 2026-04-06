@@ -1,0 +1,12 @@
+RewriteEngine On
+
+RewriteRule ^health/?$ health.php [QSA,L]
+RewriteRule ^state/?$ state.php [QSA,L]
+RewriteRule ^state/cases/?$ state-cases.php [QSA,L]
+RewriteRule ^state/workflow/?$ state-workflow.php [QSA,L]
+RewriteRule ^state/reset/?$ state-reset.php [QSA,L]
+RewriteRule ^report/executive/?$ report-executive.php [QSA,L]
+RewriteRule ^policy/?$ policy.php [QSA,L]
+RewriteRule ^files/factibilidad/upload/?$ factibilidad-files-upload.php [QSA,L]
+RewriteRule ^files/factibilidad/download/?$ factibilidad-files-download.php [QSA,L]
+

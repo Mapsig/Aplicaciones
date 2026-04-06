@@ -1,0 +1,8 @@
+.env
+.cpanel.deploy.env
+.DS_Store
+*.log
+*.pem
+*.key
+id_rsa
+id_rsa.pub

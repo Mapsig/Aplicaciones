@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FTTH PMO Control</title>
+  <link rel="stylesheet" href="styles.css?v=20260402-pbestimate2" />
+  <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+</head>
+<body>
+  <div class="bg-shape s1"></div>
+  <div class="bg-shape s2"></div>
+
+  <div class="shell">
+    <header class="top glass">
+      <div class="top-brand">
+        <img class="top-brand-logo" src="../control-gastos/assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        <div class="top-brand-copy">
+          <p class="eyebrow">Control + PMO</p>
+          <h1>Proyectos FTTH</h1>
+          <p>Planificacion, ejecucion y control de avance con formato unificado PB.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div id="db-connection" class="db-indicator pending">DB: verificando...</div>
+        <button id="refresh-all" class="secondary">Actualizar Todo</button>
+      </div>
+    </header>
+
+    <nav class="tabs glass">
+      <button class="tab active" data-view="projects">Proyectos</button>
+      <button class="tab" data-view="project-sheet">Resumen Excel</button>
+      <button class="tab" data-view="stages-sheet">Etapas Excel</button>
+      <button class="tab" data-view="pb-estimate">PB Estimado Histórico</button>
+      <button class="tab" data-view="crew-planning">Plan Cuadrillas</button>
+      <button class="tab" data-view="crew-calendar">Calendario Cuadrillas</button>
+      <button class="tab" data-view="catalogs">Catálogos</button>
+      <button class="tab" data-view="master-materials">Maestro Materiales</button>
+      <button class="tab" data-view="master-mo">Catalogo MO</button>
+      <button class="tab" data-view="materials">Materiales</button>
+      <button class="tab" data-view="stage-progress">Avance Etapas</button>
+      <button class="tab" data-view="final-work">Obra Final</button>
+      <button class="tab" data-view="reports">Reporteria PMO</button>
+    </nav>
+
+    <main>
+      <section id="view-projects" class="view active">
+        <article class="card glass">
+          <h2 id="project-form-title">Nuevo Proyecto</h2>
+          <form id="project-form" class="grid4">
+            <label>ID propia<input name="custom_id" placeholder="ID interna / cliente" /></label>
+            <label>Nombre proyecto<input name="project_name" required /></label>
+            <div class="project-spec-list">
+              <h3>PB por Especialidad</h3>
+              <div class="project-spec-list-grid">
+                <label>PB D-N (auto)<input id="project-pb-dn-qty" readonly /></label>
+                <label>Tarifa D-N (CLP)<input name="pb_dn_tariff_clp" type="number" min="0" step="1" value="0" /></label>
+                <label>CLP D-N<input id="project-pb-dn-total" readonly /></label>
+                <label>PB D-C (auto)<input id="project-pb-dc-qty" readonly /></label>
+                <label>Tarifa D-C (CLP)<input name="pb_dc_tariff_clp" type="number" min="0" step="1" value="0" /></label>
+                <label>CLP D-C<input id="project-pb-dc-total" readonly /></label>
+                <label>PB F-F (auto)<input id="project-pb-ff-qty" readonly /></label>
+                <label>Tarifa F-F (CLP)<input name="pb_ff_tariff_clp" type="number" min="0" step="1" value="0" /></label>
+                <label>CLP F-F<input id="project-pb-ff-total" readonly /></label>
+                <label>PB D-L (auto)<input id="project-pb-dl-qty" readonly /></label>
+                <label>Tarifa D-L (CLP)<input name="pb_dl_tariff_clp" type="number" min="0" step="1" value="0" /></label>
+                <label>CLP D-L<input id="project-pb-dl-total" readonly /></label>
+                <label class="project-spec-total">Total PB Espec (CLP)<input id="project-pb-specs-total" readonly /></label>
+              </div>
+            </div>
+            <label>Edificio<input name="building" required /></label>
+            <label>Direccion<input name="address" /></label>
+            <label>Region
+              <select name="region" id="project-region" required></select>
+            </label>
+            <label>Comuna
+              <select name="commune" id="project-commune" required></select>
+            </label>
+            <label id="project-commune-custom-wrap" class="hidden">Comuna manual
+              <input id="project-commune-custom" placeholder="Ingresa comuna" />
+            </label>
+            <label>Ciudad<input name="city" readonly /></label>
+            <label>Cliente fijo<input name="client_name" value="Zener Austral" readonly /></label>
+            <label>Supervisor Zener<input name="supervisor_zener" placeholder="Nombre supervisor" /></label>
+            <label>Asignado Genoxx
+              <select name="assigned_genoxx">
+                <option value="0" selected>No</option>
+                <option value="1">Si</option>
+              </select>
+            </label>
+            <label>Informe Producción cargado (CLP)
+              <input name="production_report_clp" type="number" min="0" step="1" value="0" />
+            </label>
+            <label>Estado
+              <select name="status">
+                <option>PLANIFICADO</option>
+                <option>EN_EJECUCION</option>
+                <option>EN_DOCUMENTACION</option>
+                <option>PAUSADO</option>
+                <option>CERRADO</option>
+              </select>
+            </label>
+            <label>Trabajo
+              <select name="work_type" id="project-work-type"></select>
+            </label>
+            <label>Inicio plan<input name="planned_start" type="date" /></label>
+            <label>Fin plan<input name="planned_end" type="date" /></label>
+            <div class="full planned-activities-block">
+              <h3>Etapas Planificadas (Desde Obra Final)</h3>
+              <p class="muted-note">La etapa se asigna automáticamente desde <strong>Obra Final &gt; Actividad</strong>. Aquí solo defines la estimación por etapa.</p>
+              <div id="project-planned-rows" class="planned-activity-list"></div>
+              <div class="planned-progress-log-block">
+                <div class="row-head">
+                  <h3>Avance Real por Día (Registro Independiente)</h3>
+                  <button type="button" class="secondary" id="project-planned-log-refresh">Actualizar registro</button>
+                </div>
+                <div class="table-wrap table-compact">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Etapa</th>
+                        <th>Cantidad real</th>
+                        <th>Descripción</th>
+                        <th>% Acum.</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="project-planned-log-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="full planned-activities-block">
+              <h3>Obra Final</h3>
+              <p class="muted-note">La carga de MO por proyecto se registra en la hoja "Obra Final" para evitar duplicidad.</p>
+              <div class="actions">
+                <button type="button" class="secondary" id="project-open-finalwork">Abrir Obra Final</button>
+              </div>
+            </div>
+            <div class="actions full">
+              <button type="submit" id="project-submit">Guardar Proyecto</button>
+              <button type="button" class="secondary" id="project-clear">Limpiar</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Listado de Proyectos</h2>
+            <input id="project-search" placeholder="Buscar por codigo / nombre / edificio" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">Codigo</th>
+                  <th>ID Proyecto</th>
+                  <th>Region</th>
+                  <th>Comuna</th>
+                  <th>Supervisor Zener</th>
+                  <th>Asignado Genoxx</th>
+                  <th>PB Obra Final</th>
+                  <th>Informe Prod. CLP</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="projects-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-project-sheet" class="view">
+        <article class="card glass">
+          <div class="row-head project-sheet-head">
+            <div>
+              <h2>Resumen de Proyectos (Vista Excel)</h2>
+              <p class="muted-note">Edición rápida de datos básicos del proyecto. Crea y actualiza sin navegar por formularios.</p>
+            </div>
+            <div class="actions project-sheet-tools">
+              <input id="project-sheet-search" placeholder="Buscar por código, ID, nombre, edificio, región o comuna" />
+              <button id="project-sheet-add" type="button">Agregar Fila</button>
+              <button id="project-sheet-export" type="button" class="secondary">Descargar Excel</button>
+              <button id="project-sheet-refresh" type="button" class="secondary">Recargar</button>
+            </div>
+          </div>
+          <div class="table-wrap project-sheet-wrap excel-sheet-wrap">
+            <table class="project-sheet-table">
+              <thead>
+                <tr>
+                  <th class="cell-idx">N°</th>
+                  <th class="cell-code">Código</th>
+                  <th>ID Propia</th>
+                  <th>Proyecto</th>
+                  <th>Edificio</th>
+                  <th>Dirección</th>
+                  <th>Región</th>
+                  <th>Comuna</th>
+                  <th>Supervisor Zener</th>
+                  <th>Asignado Genoxx</th>
+                  <th>Estado</th>
+                  <th>Fecha Asignación</th>
+                  <th>Plan (+7 hábiles)</th>
+                  <th>Acciones</th>
+                  <th>Avance</th>
+                </tr>
+              </thead>
+              <tbody id="project-sheet-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-stages-sheet" class="view">
+        <article class="card glass">
+          <div class="row-head stage-sheet-head">
+            <div>
+              <h2>Etapas Planificadas (Vista Excel)</h2>
+              <p class="muted-note">Edita cantidades planificadas por etapa y haz clic en el porcentaje para abrir el registro diario.</p>
+            </div>
+            <div class="actions stage-sheet-tools">
+              <input id="stages-sheet-search" placeholder="Buscar por ID propia, proyecto o etapa" />
+              <button id="stages-sheet-save-all" type="button">Guardar Todo</button>
+              <button id="stages-sheet-refresh" type="button" class="secondary">Recargar</button>
+            </div>
+          </div>
+          <div id="stages-sheet-summary" class="stage-sheet-summary"></div>
+          <div class="table-wrap stage-sheet-wrap excel-sheet-wrap">
+            <table class="stage-sheet-table">
+              <thead id="stages-sheet-head">
+                <tr>
+                  <th>ID Propia</th>
+                  <th>Etapas</th>
+                </tr>
+              </thead>
+              <tbody id="stages-sheet-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-pb-estimate" class="view">
+        <article class="card glass">
+          <div class="row-head pb-estimate-head">
+            <div>
+              <h2>Estimado PB por Proyecto (Histórico de MO)</h2>
+              <p class="muted-note">Hoja independiente basada en histórico cargado. No modifica ni reemplaza la tabla PB Obra Final.</p>
+            </div>
+            <div class="actions pb-estimate-tools">
+              <label>Proyecto
+                <select id="pb-estimate-project"></select>
+              </label>
+              <button id="pb-estimate-load" type="button" class="secondary">Actualizar Estimado</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <h2>Resumen rápido</h2>
+          <div id="pb-estimate-kpis" class="kpi-grid"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Factores Históricos por Etapa</h2>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>Etapa</th>
+                  <th>Proyectos muestra</th>
+                  <th>Cant planificada (muestra)</th>
+                  <th>PB real (muestra)</th>
+                  <th>Factor PB/qty</th>
+                  <th>Factor %</th>
+                </tr>
+              </thead>
+              <tbody id="pb-estimate-stage-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <h2>Hoja de Estimado PB por Proyecto</h2>
+          <div class="table-wrap table-compact excel-sheet-wrap pb-estimate-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">Código</th>
+                  <th>ID Propia</th>
+                  <th>Proyecto</th>
+                  <th>Etapas plan.</th>
+                  <th>Cant plan.</th>
+                  <th>PB estimado hist.</th>
+                  <th>PB cargado OF</th>
+                  <th>Brecha (OF - Est.)</th>
+                  <th>Cobertura hist.</th>
+                  <th>Etapas c/hist.</th>
+                  <th>Etapas fallback</th>
+                  <th>Etapas sin factor</th>
+                </tr>
+              </thead>
+              <tbody id="pb-estimate-project-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-crew-planning" class="view">
+        <article class="card glass">
+          <div class="row-head crew-planning-head">
+            <div>
+              <h2>Planificación de Etapas por Cuadrilla (Vista Excel)</h2>
+              <p class="muted-note">Asigna cuadrilla y rango de fechas por etapa usando el mismo formato de la hoja Excel.</p>
+            </div>
+            <div class="actions crew-planning-tools">
+              <input id="crew-planning-search" placeholder="Buscar por ID propia, proyecto, etapa o cuadrilla" />
+              <button id="crew-planning-save-all" type="button">Guardar Todo</button>
+              <button id="crew-planning-refresh" type="button" class="secondary">Recargar</button>
+            </div>
+          </div>
+          <div class="table-wrap crew-planning-wrap excel-sheet-wrap">
+            <table class="crew-planning-table">
+              <thead id="crew-planning-head">
+                <tr>
+                  <th>ID Propia</th>
+                </tr>
+              </thead>
+              <tbody id="crew-planning-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-crew-calendar" class="view">
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Calendario de Control de Cuadrillas</h2>
+          </div>
+          <div class="grid4 crew-calendar-filters">
+            <label>Mes<input id="crew-calendar-month" type="month" /></label>
+            <label>Cuadrilla<select id="crew-calendar-crew"></select></label>
+            <label>Proyecto<select id="crew-calendar-project"></select></label>
+            <label>Etapa<select id="crew-calendar-stage"></select></label>
+          </div>
+          <div id="crew-calendar-grid" class="crew-calendar-grid"></div>
+        </article>
+
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Distribución de Cuadrillas</h2>
+            <button id="crew-distribution-refresh" type="button" class="secondary">Actualizar</button>
+          </div>
+          <div id="crew-distribution-summary" class="muted-note"></div>
+          <div class="crew-distribution-bars" id="crew-distribution-bars"></div>
+          <div class="table-wrap table-compact">
+            <table class="crew-distribution-table">
+              <thead>
+                <tr>
+                  <th>Cuadrilla</th>
+                  <th>Especialidad</th>
+                  <th>Etapas asignadas</th>
+                  <th>Proyectos</th>
+                  <th>En curso hoy</th>
+                  <th>Próximos 7 días</th>
+                  <th>Carga</th>
+                </tr>
+              </thead>
+              <tbody id="crew-distribution-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-catalogs" class="view">
+        <article class="card glass">
+          <h2 id="stage-form-title">Catalogo de Etapas</h2>
+          <form id="stage-form" class="grid4">
+            <label>Nombre etapa<input name="stage_name" required /></label>
+            <label>Orden<input name="sort_order" type="number" min="0" step="1" value="100" /></label>
+            <div class="actions full">
+              <button id="stage-submit" type="submit">Agregar etapa</button>
+              <button id="stage-cancel" type="button" class="secondary hidden">Cancelar edición</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Etapa</th>
+                  <th>Orden</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="stages-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Tarifas Referenciales por Trabajo y Región</h2>
+            <button class="secondary" id="work-tariffs-refresh">Actualizar</button>
+          </div>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>Trabajo</th>
+                  <th>Descripción MO</th>
+                  <th>Valparaíso</th>
+                  <th>Metropolitana</th>
+                </tr>
+              </thead>
+              <tbody id="work-tariffs-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <h2>Tabla de Cuadrillas</h2>
+          <form id="crew-form" class="grid4">
+            <label>Nombre cuadrilla<input name="crew_name" required /></label>
+            <label>Especialidad
+              <select name="specialty" id="crew-specialty" required>
+                <option value="Empalme">Empalme</option>
+                <option value="Lineas" selected>Lineas</option>
+                <option value="Obras Civiles">Obras Civiles</option>
+                <option value="__OTRA_ESPECIALIDAD__">Otra especialidad</option>
+              </select>
+            </label>
+            <label id="crew-specialty-custom-wrap" class="hidden">Especialidad manual
+              <input id="crew-specialty-custom" placeholder="Ingresa especialidad" />
+            </label>
+            <label>Responsable<input name="responsible" /></label>
+            <label>Telefono<input name="phone" /></label>
+            <div class="actions full">
+              <button type="submit">Agregar cuadrilla</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cuadrilla</th>
+                  <th>Especialidad</th>
+                  <th>Responsable</th>
+                  <th>Telefono</th>
+                </tr>
+              </thead>
+              <tbody id="crews-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+      </section>
+
+      <section id="view-master-materials" class="view">
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Maestro de Materiales (Importado)</h2>
+            <button class="secondary" id="materials-master-refresh">Actualizar</button>
+          </div>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">COD</th>
+                  <th>UO</th>
+                  <th>U.M.</th>
+                </tr>
+              </thead>
+              <tbody id="materials-master-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-master-mo" class="view">
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Catalogo Mano de Obra (Importado)</h2>
+            <button class="secondary" id="mo-master-refresh">Actualizar</button>
+          </div>
+          <div class="master-filter-row">
+            <input id="mo-master-filter-code" placeholder="Filtrar COD" />
+            <input id="mo-master-filter-text" placeholder="Filtrar MO" />
+            <select id="mo-master-filter-esp"></select>
+            <select id="mo-master-filter-espec"></select>
+            <button type="button" class="secondary" id="mo-master-filter-clear">Limpiar</button>
+          </div>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">COD</th>
+                  <th>MO</th>
+                  <th>UM</th>
+                  <th>ESP</th>
+                  <th>PB</th>
+                  <th>ESPEC</th>
+                </tr>
+              </thead>
+              <tbody id="mo-master-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-materials" class="view">
+        <article class="card glass">
+          <h2 id="reception-form-title">Recepción de Materiales</h2>
+          <form id="reception-form" class="grid4">
+            <label>Proyecto<select name="project_id" id="reception-project" required></select></label>
+            <label>Fecha recepción<input name="reception_date" type="date" required /></label>
+            <label>Documento/Ref<input name="reference" placeholder="N° guía / vale / documento" required /></label>
+            <label class="full">Observación general<input name="notes" /></label>
+            <div class="full reception-items-block">
+              <h3>Materiales del Documento</h3>
+              <div id="reception-item-rows" class="reception-item-list"></div>
+              <div class="actions">
+                <label class="prediction-inline">Etapa foco
+                  <select id="reception-prediction-stage"></select>
+                </label>
+                <button type="button" class="secondary" id="reception-item-add">Agregar material</button>
+                <button type="button" class="secondary" id="reception-item-suggest">Sugerir materiales usados</button>
+              </div>
+            </div>
+            <div class="actions full">
+              <button type="submit" id="reception-submit">Registrar Recepción</button>
+              <button type="button" class="secondary hidden" id="reception-cancel">Cancelar Edición</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Recepciones Registradas</h2>
+            <button class="secondary" id="receptions-refresh">Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Proyecto</th>
+                  <th>Documento</th>
+                  <th>Items</th>
+                  <th>Cantidad Total</th>
+                  <th>Materiales</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="receptions-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Stock Consolidado (Recepción - Utilización)</h2>
+            <button class="secondary" id="stock-refresh">Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">COD</th>
+                  <th>UO</th>
+                  <th>U.M.</th>
+                  <th>Recepcionado</th>
+                  <th>Utilizado</th>
+                  <th>Saldo</th>
+                  <th>Alerta</th>
+                </tr>
+              </thead>
+              <tbody id="stock-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-final-work" class="view">
+        <article class="card glass finalwork-summary-card">
+          <h2>Resumen del Formulario</h2>
+          <div id="finalwork-kpis" class="kpi-grid finalwork-kpi-grid"></div>
+          <div id="finalwork-project-info" class="final-work-project-info"></div>
+        </article>
+
+        <article class="card glass finalwork-form-card">
+          <div class="row-head">
+            <h2>Formulario Obra Final por Proyecto</h2>
+          </div>
+          <div id="finalwork-flow-guide" class="finalwork-flow-guide" role="status" aria-live="polite">
+            <article id="finalwork-step-project" class="finalwork-step">
+              <span class="finalwork-step-index">1</span>
+              <div class="finalwork-step-text">
+                <strong>Proyecto</strong>
+                <small>Selecciona el proyecto donde cargarás la Obra Final.</small>
+              </div>
+            </article>
+            <article id="finalwork-step-address" class="finalwork-step">
+              <span class="finalwork-step-index">2</span>
+              <div class="finalwork-step-text">
+                <strong>Actividad y Ubicación</strong>
+                <small>Define el contexto y guárdalo como registro del proyecto.</small>
+              </div>
+            </article>
+            <article id="finalwork-step-mo" class="finalwork-step">
+              <span class="finalwork-step-index">3</span>
+              <div class="finalwork-step-text">
+                <strong>MO Ejecutada</strong>
+                <small>Agrega líneas MO y guarda el registro completo.</small>
+              </div>
+            </article>
+          </div>
+          <p id="finalwork-context" class="finalwork-context">Selecciona un proyecto para comenzar.</p>
+          <div class="finalwork-flow-stack">
+            <fieldset id="finalwork-step1-block" class="finalwork-flow-block">
+              <legend>Paso 1 · Proyecto</legend>
+              <div class="grid4 finalwork-grid finalwork-grid-step1">
+                <label>Proyecto<select id="finalwork-project"></select></label>
+                <div class="actions finalwork-step1-actions">
+                  <button class="secondary" id="finalwork-load">Actualizar Formulario</button>
+                  <button class="secondary" id="finalwork-export">Descargar Listado Obra Final</button>
+                  <button class="secondary" id="finalwork-export-image">Descargar Imagen Obra Final</button>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset id="finalwork-step2-block" class="finalwork-flow-block">
+              <legend>Paso 2 · Actividad, Ubicación y Dirección</legend>
+              <div class="grid4 finalwork-grid finalwork-grid-step2">
+                <label>Actividad (Etapa 1-9)
+                  <select id="finalwork-activity"></select>
+                </label>
+                <label>Ubicación/Recinto
+                  <input id="finalwork-location" placeholder="Ingresa ubicación/recinto" />
+                </label>
+                <label>Dirección
+                  <input id="finalwork-direction" placeholder="Ingresa dirección" />
+                </label>
+                <label>Registro guardado
+                  <select id="finalwork-address"></select>
+                </label>
+                <div class="actions finalwork-address-actions">
+                  <button type="button" class="secondary" id="finalwork-new-address">Nueva actividad/ubicación</button>
+                  <button type="button" id="finalwork-add-address">Guardar Actividad/Ubicación</button>
+                  <button type="button" class="secondary" id="finalwork-edit-address">Editar selección</button>
+                  <button type="button" class="secondary" id="finalwork-delete-address">Eliminar actividad/ubicación</button>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset id="finalwork-step3-block" class="finalwork-flow-block finalwork-flow-block-mo">
+              <legend>Paso 3 · Mano de Obra</legend>
+              <div class="full planned-activities-block finalwork-excel">
+                <h3>MO Ejecutada en Actividad y Ubicación Seleccionadas</h3>
+                <p id="finalwork-guide-message" class="finalwork-guide-message">Paso 1: selecciona un proyecto para habilitar el formulario.</p>
+                <div class="finalwork-excel-head" aria-hidden="true">
+                  <span>COD</span>
+                  <span>MANO DE OBRA</span>
+                  <span>ESPEC</span>
+                  <span>PB</span>
+                  <span>CANT.</span>
+                  <span>TOTAL PB</span>
+                  <span>OBSERVACIÓN</span>
+                  <span>GUARDAR</span>
+                  <span>QUITAR</span>
+                </div>
+                <div id="finalwork-form-rows" class="project-mo-list"></div>
+                <div class="actions finalwork-mo-actions">
+                  <button type="button" class="secondary" id="finalwork-row-add">Agregar MO</button>
+                  <button type="button" class="secondary" id="finalwork-row-suggest">Sugerir MO por Actividad</button>
+                  <button type="button" id="finalwork-save">Guardar Registro Completo</button>
+                  <button type="button" class="secondary" id="finalwork-row-clear">Limpiar</button>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <p class="muted-note">Referencia CLP calculada desde PB de MO y tarifa PB del proyecto por ESPEC.</p>
+        </article>
+
+        <article class="card glass">
+          <h2>Detalle MO del Proyecto</h2>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">COD MO</th>
+                  <th>MO</th>
+                  <th>UM</th>
+                  <th>ESP</th>
+                  <th>ESPEC</th>
+                  <th>PB</th>
+                  <th>Cantidad</th>
+                  <th>Total PB</th>
+                  <th>Tarifa CLP</th>
+                  <th>Total CLP Ref.</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="finalwork-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <h2>Totales por Proyecto, Actividad y Ubicación/Recinto + Dirección</h2>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th class="cell-code">Código</th>
+                  <th>ID Propia</th>
+                  <th>Proyecto</th>
+                  <th>Actividad</th>
+                  <th>Ubicación/Recinto + Dirección</th>
+                  <th>PB Total</th>
+                  <th>Total CLP Ref.</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="finalwork-project-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-reports" class="view">
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Filtros PMO</h2>
+            <div class="actions">
+              <button class="secondary" id="reports-load">Actualizar Reporte</button>
+            </div>
+          </div>
+          <div class="grid4">
+            <label>Proyecto<select id="report-project"></select></label>
+            <label>Desde<input id="report-from" type="date" /></label>
+            <label>Hasta<input id="report-to" type="date" /></label>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <h2>KPIs</h2>
+          <div id="kpi-grid" class="kpi-grid"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Semáforo de Gestión</h2>
+          <div id="report-semaforo-grid" class="semaforo-grid"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Valor CLP por Proyecto</h2>
+          <div id="report-project-clp-total" class="report-total-clp"></div>
+          <div id="report-project-clp-bars" class="vbar-chart"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Informe de Producción Cargado (CLP) por Proyecto</h2>
+          <div id="report-production-total" class="report-total-clp"></div>
+          <div id="report-production-bars" class="vbar-chart"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Obra Final por Proyecto vs Estimación Inicial (CLP)</h2>
+          <div id="report-finalwork-total" class="report-total-clp"></div>
+          <div id="report-finalwork-bars" class="vbar-chart"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Avance por Etapa (%)</h2>
+          <div id="report-stage-bars" class="vbar-chart"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Top Materiales Utilizados</h2>
+          <div id="report-material-bars" class="vbar-chart"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Tendencia Diaria (Horas)</h2>
+          <div id="report-trend-bars" class="vbar-chart"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Resumen por Etapa (compacto)</h2>
+          <div class="table-wrap table-compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>Etapa</th>
+                  <th>Plan</th>
+                  <th>Ejecutado</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody id="report-daily-activity-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-stage-progress" class="view">
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Avance Acumulado por Proyecto y Etapa (%)</h2>
+            <div class="actions">
+              <button class="secondary" id="stage-reports-load">Actualizar Avance</button>
+              <button class="secondary" id="stage-reports-export">Descargar Excel Etapas</button>
+            </div>
+          </div>
+          <div class="grid4">
+            <label>Proyecto<select id="stage-report-project"></select></label>
+            <label>Supervisor Zener<select id="stage-report-supervisor"></select></label>
+            <label>Desde<input id="stage-report-from" type="date" /></label>
+            <label>Hasta<input id="stage-report-to" type="date" /></label>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <div class="progress-legend">
+            <span class="legend-badge progress-na">N/A</span>
+            <span class="legend-badge progress-none">0%</span>
+            <span class="legend-badge progress-low">1% - 24.99%</span>
+            <span class="legend-badge progress-midlow">25% - 49.99%</span>
+            <span class="legend-badge progress-mid">50% - 74.99%</span>
+            <span class="legend-badge progress-high">75% - 99.99%</span>
+            <span class="legend-badge progress-complete">100%</span>
+          </div>
+          <div class="table-wrap table-compact excel-sheet-wrap stage-progress-sheet-wrap">
+            <table>
+              <thead id="stage-project-stage-head">
+                <tr>
+                  <th>Proyecto</th>
+                </tr>
+              </thead>
+              <tbody id="stage-project-stage-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card glass">
+          <div class="row-head">
+            <h2>Bitacora Diaria</h2>
+            <button class="secondary" id="activities-refresh">Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Proyecto</th>
+                  <th>Etapa</th>
+                  <th>Cant. Ejecutada</th>
+                  <th>Descripcion</th>
+                  <th>Cuadrilla</th>
+                  <th>Materiales</th>
+                  <th>MO</th>
+                  <th>PB Total</th>
+                  <th>Progreso</th>
+                  <th>Horas</th>
+                  <th>Origen</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="activities-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <footer id="status" class="status glass">Listo.</footer>
+  </div>
+
+  <div id="stage-progress-modal" class="stage-progress-modal hidden" role="dialog" aria-modal="true" aria-labelledby="stage-progress-title">
+    <div class="stage-progress-card">
+      <div class="stage-progress-head">
+        <h3 id="stage-progress-title">Registro rápido de avance</h3>
+        <button type="button" class="secondary" id="stage-progress-cancel">Cerrar</button>
+      </div>
+      <form id="stage-progress-form" class="stage-progress-form">
+        <label>Proyecto
+          <input id="stage-progress-project" type="text" readonly />
+        </label>
+        <label>Etapa
+          <input id="stage-progress-stage" type="text" readonly />
+        </label>
+        <label>Fecha
+          <input id="stage-progress-date" type="date" required />
+        </label>
+        <label>Cantidad ejecutada
+          <input id="stage-progress-qty" type="number" min="0.001" step="0.001" required />
+        </label>
+        <label class="full">Descripción
+          <input id="stage-progress-description" type="text" required />
+        </label>
+        <label class="full">Observación
+          <textarea id="stage-progress-notes" rows="2"></textarea>
+        </label>
+        <div class="actions full">
+          <button type="submit" id="stage-progress-save">Guardar avance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <datalist id="materials-datalist"></datalist>
+  <datalist id="mo-datalist"></datalist>
+  <script src="app.js?v=20260402-pbestimate2"></script>
+</body>
+</html>

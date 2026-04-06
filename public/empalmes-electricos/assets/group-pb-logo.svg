@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="220" viewBox="0 0 780 220" role="img" aria-labelledby="title desc">
+  <title id="title">Group PB Telecom SpA</title>
+  <desc id="desc">Logotipo corporativo en azul y naranjo.</desc>
+  <defs>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d4fa0"/>
+      <stop offset="100%" stop-color="#062f6d"/>
+    </linearGradient>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3992d"/>
+      <stop offset="100%" stop-color="#dd6817"/>
+    </linearGradient>
+    <clipPath id="markClip">
+      <circle cx="105" cy="110" r="85"/>
+    </clipPath>
+  </defs>
+
+  <g>
+    <circle cx="105" cy="110" r="85" fill="url(#blueGrad)"/>
+    <g clip-path="url(#markClip)">
+      <path d="M-6 135 C35 70 109 40 196 45" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+      <path d="M8 171 C53 102 123 72 204 78" fill="none" stroke="url(#orangeGrad)" stroke-width="34" stroke-linecap="round"/>
+      <path d="M28 185 C82 124 145 96 209 98" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g fill="#0d4fa0" font-family="'Avenir Next','Segoe UI',Arial,sans-serif">
+    <text x="220" y="125" font-size="95" font-weight="700" letter-spacing="1">Group PB</text>
+    <text x="223" y="178" font-size="62" font-weight="500">Telecom SpA</text>
+  </g>
+</svg>

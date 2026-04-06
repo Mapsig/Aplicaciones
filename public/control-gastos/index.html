@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Informes Ejecutivos · Control de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body class="executive-dashboard">
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Panel Ejecutivo</h1>
+          <p>Resumen financiero para tomar decisiones: costos, ingresos y cumplimiento por proyecto y cliente</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html" aria-current="page">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html">Mapa de Datos</a>
+            </nav>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <div class="header-tools">
+              <button id="refresh-dashboard-btn" class="action-btn" type="button">Actualizar indicadores</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container dashboard-shell">
+      <section class="dashboard-main">
+        <div class="dashboard-head">
+          <div>
+            <h2>Resumen Ejecutivo</h2>
+            <p class="section-help">
+              Panel estratégico para seguimiento financiero. Usa los filtros para enfocar por cliente o proyecto.
+            </p>
+          </div>
+        </div>
+
+        <div class="cards kpi-cards" id="summary-cards"></div>
+
+        <div class="dashboard-grid dashboard-grid--hero">
+          <article class="dashboard-panel panel-wide">
+            <h3>Ingresos Consolidados por Cliente</h3>
+            <div id="client-income-unified-chart" class="metric-bars-chart"></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid dashboard-grid--single">
+          <article class="dashboard-panel">
+            <h3>Gastos por Cliente</h3>
+            <div id="client-expense-chart" class="metric-bars-chart"></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid dashboard-grid--insights">
+          <article class="dashboard-panel panel-wide">
+            <h3>Ingresos vs Gastos (Línea)</h3>
+            <div id="income-expense-line-chart"></div>
+          </article>
+
+          <article class="dashboard-panel">
+            <h3>Top Gastos por Categoría</h3>
+            <div id="expense-category-top-chart" class="metric-bars-chart"></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid dashboard-grid--bottom">
+          <article class="dashboard-panel panel-wide">
+            <h3>Variación Mensual</h3>
+            <div id="monthly-variance-chart"></div>
+          </article>
+        </div>
+
+        <article class="dashboard-panel panel-wide dashboard-alerts">
+          <h3>Alertas Ejecutivas</h3>
+          <div id="alerts-list" class="alerts-list"></div>
+        </article>
+      </section>
+
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-card">
+          <h3>Filtros</h3>
+          <div class="sidebar-group">
+            <label for="dashboard-project-filter">Proyecto</label>
+            <select id="dashboard-project-filter">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <div class="sidebar-group">
+            <label for="dashboard-client-income-filter">Cliente (ingresos)</label>
+            <select id="dashboard-client-income-filter">
+              <option value="">Todos los clientes</option>
+            </select>
+          </div>
+          <span id="dashboard-project-count" class="filter-count"></span>
+        </div>
+
+        <details class="data-quality">
+          <summary>Integridad de datos</summary>
+          <div class="audit-actions">
+            <button id="run-quality-audit-btn" class="action-btn secondary" type="button">Validar Integridad de Datos</button>
+          </div>
+          <div class="cards" id="quality-summary-cards"></div>
+          <div id="quality-details" class="alerts-list"></div>
+        </details>
+      </aside>
+    </main>
+
+    <script>window.CONTROL_GASTOS_SCOPE_KEY = "dashboard";</script>
+    <script>window.CONTROL_GASTOS_API_URL = "https://mapsig.cl/aplicaciones/control-gastos/api";</script>
+    <script src="db-client.js?v=20260321-rc2"></script>
+    <script src="informes.js"></script>
+  </body>
+</html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa de Tablas y Relaciones · Control de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body>
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Mapa de Tablas y Relaciones</h1>
+          <p>Vista tecnica del modelo de datos usado por el sistema</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html" aria-current="page">Mapa de Datos</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="panel full-width">
+        <h2>Mapa Logico</h2>
+        <p class="timeline-meta">PK = clave primaria, FK = clave foranea. Cardinalidad principal: 1 a N.</p>
+        <div class="schema-grid">
+          <article class="schema-table">
+            <h3>clients</h3>
+            <p class="schema-desc">Catalogo comercial de clientes con centro de costos unico.</p>
+            <ul>
+              <li><strong>PK</strong>: id</li>
+              <li>costCenter (correlativo por cliente)</li>
+              <li>businessName, rut, businessLine</li>
+              <li>address, city, email, phone</li>
+              <li>contactName, paymentTerms</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">1:N -> projects.clientId</span>
+              <span class="schema-link-chip">1:N -> incomes.clientId</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>projects</h3>
+            <p class="schema-desc">Proyectos vinculados a un cliente y su cuenta contable.</p>
+            <ul>
+              <li><strong>PK</strong>: id</li>
+              <li><strong>FK</strong>: clientId -> clients.id</li>
+              <li>name, startDate, endDate</li>
+              <li>durationDays (calcula endDate desde startDate)</li>
+              <li>actualEndDate (cierre real para KPI)</li>
+              <li>costCenter (heredado de clients.costCenter)</li>
+              <li>accountCode (correlativo por cliente)</li>
+              <li>rateCurrency, rateValue, quantity, ufValue</li>
+              <li>budget (calculado)</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">1:N -> expenses.projectId</span>
+              <span class="schema-link-chip">1:N -> incomes.projectId</span>
+              <span class="schema-link-chip">1:N -> incomePlans.projectId</span>
+              <span class="schema-link-chip">1:N -> expensePlans.projectId</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>expenses</h3>
+            <p class="schema-desc">Gastos operativos y futuros (facturas/sueldos).</p>
+            <ul>
+              <li><strong>PK</strong>: id</li>
+              <li><strong>FK</strong>: projectId -> projects.id</li>
+              <li>date, dueDate, paymentDate</li>
+              <li>type, category, subcategory</li>
+              <li>imputationType (PROJECT_ACCOUNT / CLIENT_COST_CENTER)</li>
+              <li>description, owner, status, amount</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">N:1 -> projects.id</span>
+              <span class="schema-link-chip">N:1 -> categories.name (logico)</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>incomes</h3>
+            <p class="schema-desc">Ingresos/facturacion a clientes.</p>
+            <ul>
+              <li><strong>PK</strong>: id</li>
+              <li><strong>FK</strong>: projectId -> projects.id</li>
+              <li><strong>FK</strong>: clientId -> clients.id</li>
+              <li>date, dueDate, paymentDate</li>
+              <li>documentNumber, concept, status, amount</li>
+              <li>paymentMethod, contactPerson</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">N:1 -> projects.id</span>
+              <span class="schema-link-chip">N:1 -> clients.id</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>incomePlans</h3>
+            <p class="schema-desc">Planificacion de ingresos futuros.</p>
+            <ul>
+              <li><strong>PK</strong>: id</li>
+              <li><strong>FK</strong>: projectId -> projects.id</li>
+              <li>date, milestone, concept, amount</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">N:1 -> projects.id</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>expensePlans</h3>
+            <p class="schema-desc">Planificacion de gastos futuros.</p>
+            <ul>
+              <li><strong>PK</strong>: id</li>
+              <li><strong>FK</strong>: projectId -> projects.id</li>
+              <li>date, category, concept, owner, amount</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">N:1 -> projects.id</span>
+              <span class="schema-link-chip">N:1 -> categories.name (logico)</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>categories</h3>
+            <p class="schema-desc">Catalogo dinamico de categorias de gasto.</p>
+            <ul>
+              <li><strong>PK logica</strong>: name</li>
+              <li>values: RRHH, Equipamientos, Arriendos, Alimentacion, Otros...</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">1:N -> subcategoriesByCategory.category</span>
+              <span class="schema-link-chip">1:N -> expenses.category</span>
+            </div>
+          </article>
+
+          <article class="schema-table">
+            <h3>subcategoriesByCategory</h3>
+            <p class="schema-desc">Relacion categoria -> lista de subcategorias.</p>
+            <ul>
+              <li><strong>PK compuesta logica</strong>: (category, subcategory)</li>
+              <li><strong>FK logica</strong>: category -> categories.name</li>
+              <li>Permite control RRHH por funcion y nuevas subcategorias</li>
+            </ul>
+            <div class="schema-links">
+              <span class="schema-link-chip">N:1 -> categories.name</span>
+              <span class="schema-link-chip">1:N -> expenses.subcategory (logico)</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Diagrama ERD Visual</h2>
+        <div class="header-actions">
+          <button id="print-erd-btn" class="action-btn secondary" type="button">Imprimir / Guardar PDF</button>
+        </div>
+        <p class="timeline-meta">
+          Linea solida: relacion operativa directa. Linea punteada: relacion logica por catalogo.
+        </p>
+        <div class="erd-wrap">
+          <svg class="erd-diagram" viewBox="0 0 1250 760" role="img" aria-label="Diagrama ERD de Control de Gastos">
+            <defs>
+              <marker id="erd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0056aa"></path>
+              </marker>
+            </defs>
+
+            <line class="erd-link" x1="270" y1="190" x2="390" y2="160"></line>
+            <text class="erd-label" x="305" y="165">1:N clientId</text>
+
+            <line class="erd-link" x1="655" y1="130" x2="760" y2="105"></line>
+            <text class="erd-label" x="665" y="112">1:N projectId</text>
+
+            <line class="erd-link" x1="655" y1="200" x2="760" y2="320"></line>
+            <text class="erd-label" x="674" y="274">1:N projectId</text>
+
+            <polyline class="erd-link" points="270,228 580,228 760,350"></polyline>
+            <text class="erd-label" x="468" y="218">1:N clientId</text>
+
+            <line class="erd-link" x1="500" y1="260" x2="500" y2="360"></line>
+            <text class="erd-label" x="508" y="316">1:N</text>
+
+            <line class="erd-link" x1="500" y1="535" x2="500" y2="645"></line>
+            <text class="erd-label" x="508" y="603">1:N</text>
+
+            <line class="erd-link logical" x1="270" y1="530" x2="760" y2="180"></line>
+            <text class="erd-label" x="488" y="320">1:N category</text>
+
+            <line class="erd-link logical" x1="270" y1="555" x2="390" y2="680"></line>
+            <text class="erd-label" x="276" y="618">1:N category</text>
+
+            <line class="erd-link logical" x1="655" y1="700" x2="760" y2="640"></line>
+            <text class="erd-label" x="662" y="662">1:N (logico)</text>
+
+            <rect class="erd-box" x="40" y="120" width="230" height="140" rx="14"></rect>
+            <text class="erd-title" x="58" y="148">clients</text>
+            <text class="erd-field" x="58" y="174">PK id</text>
+            <text class="erd-field" x="58" y="196">costCenter, businessName, rut</text>
+            <text class="erd-field" x="58" y="218">address, city</text>
+            <text class="erd-field" x="58" y="240">contactName, paymentTerms</text>
+
+            <rect class="erd-box" x="390" y="60" width="265" height="200" rx="14"></rect>
+            <text class="erd-title" x="408" y="88">projects</text>
+            <text class="erd-field" x="408" y="114">PK id</text>
+            <text class="erd-field" x="408" y="136">FK clientId -&gt; clients.id</text>
+            <text class="erd-field" x="408" y="158">name, startDate, endDate</text>
+            <text class="erd-field" x="408" y="180">durationDays, actualEndDate</text>
+            <text class="erd-field" x="408" y="202">costCenter, accountCode</text>
+            <text class="erd-field" x="408" y="224">rateCurrency, rateValue</text>
+            <text class="erd-field" x="408" y="246">quantity, ufValue, budget</text>
+
+            <rect class="erd-box" x="760" y="20" width="300" height="195" rx="14"></rect>
+            <text class="erd-title" x="778" y="48">expenses</text>
+            <text class="erd-field" x="778" y="74">PK id</text>
+            <text class="erd-field" x="778" y="96">FK projectId -&gt; projects.id</text>
+            <text class="erd-field" x="778" y="118">date, dueDate, paymentDate</text>
+            <text class="erd-field" x="778" y="140">type, category, subcategory</text>
+            <text class="erd-field" x="778" y="162">imputationType</text>
+            <text class="erd-field" x="778" y="184">description, owner, status, amount</text>
+
+            <rect class="erd-box" x="760" y="230" width="300" height="220" rx="14"></rect>
+            <text class="erd-title" x="778" y="258">incomes</text>
+            <text class="erd-field" x="778" y="284">PK id</text>
+            <text class="erd-field" x="778" y="306">FK projectId -&gt; projects.id</text>
+            <text class="erd-field" x="778" y="328">FK clientId -&gt; clients.id</text>
+            <text class="erd-field" x="778" y="350">date, dueDate, paymentDate</text>
+            <text class="erd-field" x="778" y="372">documentNumber, concept, status</text>
+            <text class="erd-field" x="778" y="394">amount, paymentMethod</text>
+            <text class="erd-field" x="778" y="416">contactPerson</text>
+
+            <rect class="erd-box" x="390" y="360" width="265" height="175" rx="14"></rect>
+            <text class="erd-title" x="408" y="388">incomePlans</text>
+            <text class="erd-field" x="408" y="414">PK id</text>
+            <text class="erd-field" x="408" y="436">FK projectId -&gt; projects.id</text>
+            <text class="erd-field" x="408" y="458">date, milestone</text>
+            <text class="erd-field" x="408" y="480">concept, amount</text>
+
+            <rect class="erd-box" x="390" y="645" width="265" height="95" rx="14"></rect>
+            <text class="erd-title" x="408" y="673">expensePlans</text>
+            <text class="erd-field" x="408" y="696">PK id, FK projectId</text>
+            <text class="erd-field" x="408" y="718">date, category, concept, owner, amount</text>
+
+            <rect class="erd-box" x="40" y="470" width="230" height="120" rx="14"></rect>
+            <text class="erd-title" x="58" y="498">categories</text>
+            <text class="erd-field" x="58" y="524">PK logica: name</text>
+            <text class="erd-field" x="58" y="546">RRHH, Equipamientos...</text>
+            <text class="erd-field" x="58" y="568">Catalogo dinamico</text>
+
+            <rect class="erd-box" x="760" y="560" width="420" height="140" rx="14"></rect>
+            <text class="erd-title" x="778" y="588">subcategoriesByCategory</text>
+            <text class="erd-field" x="778" y="614">PK logica: (category, subcategory)</text>
+            <text class="erd-field" x="778" y="636">FK logica: category -&gt; categories.name</text>
+            <text class="erd-field" x="778" y="658">Relacion de control por subcategoria</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Relaciones Clave</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tabla origen</th>
+                <th>Campo FK</th>
+                <th>Tabla destino</th>
+                <th>Cardinalidad</th>
+                <th>Comportamiento funcional</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>projects</td>
+                <td>clientId</td>
+                <td>clients.id</td>
+                <td>N:1</td>
+                <td>Un cliente puede tener multiples proyectos.</td>
+              </tr>
+              <tr>
+                <td>expenses</td>
+                <td>projectId</td>
+                <td>projects.id</td>
+                <td>N:1</td>
+                <td>Un proyecto consolida multiples gastos.</td>
+              </tr>
+              <tr>
+                <td>incomes</td>
+                <td>projectId</td>
+                <td>projects.id</td>
+                <td>N:1</td>
+                <td>Ingresos vinculados al proyecto para margen real.</td>
+              </tr>
+              <tr>
+                <td>incomes</td>
+                <td>clientId</td>
+                <td>clients.id</td>
+                <td>N:1</td>
+                <td>Cada ingreso identifica cliente comercial.</td>
+              </tr>
+              <tr>
+                <td>incomePlans</td>
+                <td>projectId</td>
+                <td>projects.id</td>
+                <td>N:1</td>
+                <td>Plan de ingresos por proyecto.</td>
+              </tr>
+              <tr>
+                <td>expensePlans</td>
+                <td>projectId</td>
+                <td>projects.id</td>
+                <td>N:1</td>
+                <td>Plan de gastos por proyecto.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Diagrama Resumido</h2>
+        <pre class="schema-ascii">clients (1) ----&lt; (N) projects (1) ----&lt; (N) expenses
+   |                          |
+   |                          +----&lt; (N) incomes
+   |                                      ^
+   +----------------------&lt; (N) incomes ---+
+   
+projects (1) ----&lt; (N) incomePlans
+projects (1) ----&lt; (N) expensePlans
+
+categories (1) ----&lt; (N) subcategoriesByCategory
+categories (1) ----&lt; (N) expenses / expensePlans (logico)
+
+Regla de costos: clients.costCenter (1) ----&lt; (N) projects.accountCode</pre>
+      </section>
+    </main>
+
+    <script>
+      const printErdBtn = document.getElementById("print-erd-btn");
+      if (printErdBtn) {
+        printErdBtn.addEventListener("click", () => window.print());
+      }
+    </script>
+  </body>
+</html>

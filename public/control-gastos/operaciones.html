@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión Operativa · Control de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body>
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Gestión Operativa</h1>
+          <p>Centro de operaciones para registrar proyectos, gastos, ingresos y planificar con claridad.</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html" aria-current="page">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html">Mapa de Datos</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="panel full-width">
+        <h2>Ambientes de trabajo</h2>
+        <p class="section-help">Selecciona un entorno para ver solo lo que necesitas hoy: Proyectos, Gastos o Ingresos.</p>
+        <div id="operational-view-switch" class="view-switch">
+          <button class="view-switch-btn" type="button" data-operational-view="proyectos">Proyectos</button>
+          <button class="view-switch-btn active" type="button" data-operational-view="gastos">Gastos</button>
+          <button class="view-switch-btn" type="button" data-operational-view="ingresos">Ingresos</button>
+          <button class="view-switch-btn" type="button" data-operational-view="todo">Todo</button>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="proyectos,gastos,ingresos,todo">
+        <h2>Acciones rápidas</h2>
+        <p class="section-help">Recomendación: crea primero cliente y proyecto, luego registra gastos y facturas para mantener los datos consistentes.</p>
+        <div class="quick-actions">
+          <button id="open-client-modal-btn" type="button" data-quick-action-group="proyectos">Nuevo Cliente</button>
+          <button id="open-project-modal-btn" type="button" data-quick-action-group="proyectos">Nuevo Proyecto</button>
+          <button id="open-expense-modal-btn" type="button" data-quick-action-group="gastos">Nuevo Gasto</button>
+          <button id="open-income-modal-btn" type="button" data-quick-action-group="ingresos">Nuevo Ingreso</button>
+          <button id="open-plan-expense-modal-btn" type="button" data-quick-action-group="gastos">Plan Gasto</button>
+          <button id="open-all-expenses-page-btn" type="button" data-quick-action-group="gastos">Lista General</button>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="proyectos,todo">
+        <h2>Proyectos</h2>
+        <p class="section-help">Gestión diaria del portafolio: cliente, tarifa, cantidad y monto total.</p>
+        <div class="table-wrapper">
+          <table id="projects-table" class="compact-table">
+            <thead>
+              <tr>
+                <th>Proyecto / Cliente</th>
+                <th>Tarifas</th>
+                <th>Cantidad</th>
+                <th>Total</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="proyectos,todo">
+        <h2>Clientes comerciales</h2>
+        <p class="section-help">Completa los datos comerciales para que los ingresos y gastos se vinculen al centro de costo correcto.</p>
+        <div class="table-wrapper">
+          <table id="clients-table" class="compact-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Centro Costos</th>
+                <th>RUT</th>
+                <th>Giro</th>
+                <th>Dirección</th>
+                <th>Ciudad</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Contacto</th>
+                <th>Condición Pago</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="ingresos,todo">
+        <h2>Ingresos de clientes</h2>
+        <p class="section-help">Control de facturación y estado de cobro por cliente y proyecto.</p>
+        <div id="income-kpis" class="income-kpis"></div>
+        <div class="filters income-filters">
+          <div class="filter-field">
+            <label class="field-label" for="income-filter-project">Proyecto</label>
+            <select id="income-filter-project">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="income-filter-status">Estado</label>
+            <select id="income-filter-status">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Parcial">Parcial</option>
+              <option value="Pagado">Pagado</option>
+              <option value="Vencido">Vencido</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="income-filter-date-from">Desde</label>
+            <input id="income-filter-date-from" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="income-filter-date-to">Hasta</label>
+            <input id="income-filter-date-to" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="income-filter-text">Buscar</label>
+            <input id="income-filter-text" type="text" placeholder="Buscar cliente/documento/concepto" />
+          </div>
+          <button id="clear-income-filters-btn" class="action-btn secondary filter-action" type="button">Limpiar filtros</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="incomes-table" class="compact-table">
+            <thead>
+              <tr>
+                <th>Fecha Emisión</th>
+                <th>Cliente</th>
+                <th>Proyecto</th>
+                <th>Documento</th>
+                <th>Concepto</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Fecha Pago</th>
+                <th>Método de pago</th>
+                <th>Responsable Cliente</th>
+                <th>Monto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="proyectos,todo">
+        <h2>Planificación a largo plazo</h2>
+        <p class="section-help">El plan de ingresos se genera automáticamente desde los proyectos (fechas y presupuesto).</p>
+        <div class="filters plan-filters">
+          <div class="filter-field">
+            <label class="field-label" for="plan-filter-project">Proyecto</label>
+            <select id="plan-filter-project">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <button id="clear-plan-filters-btn" class="action-btn secondary filter-action" type="button">Limpiar filtro</button>
+        </div>
+        <div id="planning-kpis" class="income-kpis"></div>
+        <div class="planning-grid">
+          <article class="dashboard-panel">
+            <h3>Plan de Ingresos por Proyecto</h3>
+            <div class="table-wrapper">
+              <table id="income-plans-table" class="compact-table">
+                <thead>
+                  <tr>
+                    <th>Proyecto</th>
+                    <th>Fecha Plan</th>
+                    <th>Hito</th>
+                    <th>Concepto</th>
+                    <th>Estado</th>
+                    <th>Monto</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="dashboard-panel">
+            <h3>Plan de Gastos por Proyecto</h3>
+            <div class="table-wrapper">
+              <table id="expense-plans-table" class="compact-table">
+                <thead>
+                  <tr>
+                    <th>Proyecto</th>
+                    <th>Fecha Plan</th>
+                <th>Categoría</th>
+                    <th>Concepto</th>
+                    <th>Responsable</th>
+                    <th>Monto</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="gastos,todo">
+        <h2>Catálogo de categorías y subcategorías</h2>
+        <p class="section-help">Estandariza los conceptos antes de registrar gastos para facilitar el análisis.</p>
+        <div class="planning-grid">
+          <article class="dashboard-panel">
+            <h3>Nueva categoría</h3>
+            <form id="category-form" class="stack modal-form ui-form ui-form-grid">
+              <div class="ui-form-field">
+                <label class="field-label" for="category-name">Nombre de categoría</label>
+                <input id="category-name" type="text" placeholder="Ej: Logistica" required />
+              </div>
+              <div class="ui-form-actions">
+                <button type="submit">Agregar Categoría</button>
+              </div>
+            </form>
+          </article>
+          <article class="dashboard-panel">
+            <h3>Nueva subcategoría</h3>
+            <form id="subcategory-form" class="stack modal-form ui-form ui-form-grid">
+              <div class="ui-form-field">
+                <label class="field-label" for="subcategory-category">Categoría</label>
+                <select id="subcategory-category" required></select>
+              </div>
+              <div class="ui-form-field">
+                <label class="field-label" for="subcategory-name">Nombre de subcategoría</label>
+                <input id="subcategory-name" type="text" placeholder="Ej: Capataz (RRHH)" required />
+              </div>
+              <div class="ui-form-actions">
+                <button type="submit">Agregar Subcategoría</button>
+              </div>
+            </form>
+          </article>
+        </div>
+        <div class="table-wrapper">
+          <table id="subcategory-catalog-table">
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Subcategorías configuradas</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="gastos,todo" hidden>
+        <h2>Lista general de gastos</h2>
+        <p class="section-help">Filtra y revisa por proyecto, fecha, estado y tipo de imputación.</p>
+        <div class="filters all-expenses-filters">
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-project">Proyecto</label>
+            <select id="all-expenses-filter-project">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-category">Categoría</label>
+            <select id="all-expenses-filter-category">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-status">Estado</label>
+            <select id="all-expenses-filter-status">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Vencido">Vencido</option>
+              <option value="Pagado">Pagado</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-imputation">Imputación</label>
+            <select id="all-expenses-filter-imputation">
+              <option value="">Toda imputación</option>
+              <option value="PROJECT_ACCOUNT">Cuenta del proyecto</option>
+              <option value="CLIENT_COST_CENTER">Centro de costo del cliente</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-date-from">Desde</label>
+            <input id="all-expenses-filter-date-from" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-date-to">Hasta</label>
+            <input id="all-expenses-filter-date-to" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="all-expenses-filter-text">Buscar</label>
+            <input id="all-expenses-filter-text" type="text" placeholder="Buscar descripción/subcategoría/responsable/imputación" />
+          </div>
+          <button id="clear-all-expenses-filters-btn" class="action-btn secondary filter-action" type="button">Limpiar filtros</button>
+        </div>
+        <p id="all-expenses-total" class="category-total"></p>
+        <div class="table-wrapper">
+          <table id="all-expenses-table" class="compact-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Vencimiento</th>
+                <th>Tipo</th>
+                <th>Proyecto</th>
+                <th>Categoría</th>
+                <th>Subcategoría</th>
+                <th>Descripción</th>
+                <th>Responsable</th>
+                <th>Imputación</th>
+                <th>Estado</th>
+                <th>Fecha Pago</th>
+                <th>Monto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="gastos,todo" hidden>
+        <h2>Gastos por categoría</h2>
+        <p class="section-help">Usa esta vista para análisis diario por responsable, estado y proyecto.</p>
+        <div class="filters expense-category-filters">
+          <div class="filter-field">
+            <label class="field-label" for="filter-project">Proyecto</label>
+            <select id="filter-project">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="filter-imputation">Imputación</label>
+            <select id="filter-imputation">
+              <option value="">Toda imputación</option>
+              <option value="PROJECT_ACCOUNT">Cuenta del proyecto</option>
+              <option value="CLIENT_COST_CENTER">Centro de costo del cliente</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="filter-date-from">Desde</label>
+            <input id="filter-date-from" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="filter-date-to">Hasta</label>
+            <input id="filter-date-to" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="filter-text">Buscar</label>
+            <input id="filter-text" type="text" placeholder="Buscar descripción/responsable/tipo/estado/imputación" />
+          </div>
+          <button id="clear-filters-btn" class="action-btn secondary filter-action" type="button">Limpiar filtros</button>
+        </div>
+        <div id="category-tabs" class="tabs">
+        </div>
+        <p id="category-total" class="category-total"></p>
+        <div class="table-wrapper">
+          <table id="expenses-table" class="compact-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Vencimiento</th>
+                <th>Tipo</th>
+                <th>Proyecto</th>
+                <th>Categoría</th>
+                <th>Subcategoría</th>
+                <th>Descripción</th>
+                <th>Responsable</th>
+                <th>Imputación</th>
+                <th>Estado</th>
+                <th>Fecha Pago</th>
+                <th>Monto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="todo,proyectos,gastos,ingresos">
+        <h2>Alertas de control</h2>
+        <p class="section-help">El sistema valida automáticamente riesgos de presupuesto, vencimientos y registros incompletos.</p>
+        <div id="alerts-list" class="alerts-list"></div>
+      </section>
+
+      <section class="panel full-width" data-operational-group="todo,proyectos,gastos,ingresos">
+        <h2>Acciones del sistema</h2>
+        <p class="section-help">Exporta/Importa datos para respaldar y migrar información sin perder histórico.</p>
+        <div class="audit-actions">
+          <button id="sync-browser-to-db-btn" class="action-btn secondary" type="button">Cargar del navegador</button>
+          <button id="verify-db-sync-btn" class="action-btn secondary sync-status is-offline" type="button">
+            <span class="sync-indicator" aria-hidden="true"></span>
+            <span class="sync-text">Off</span>
+            Verificar sincronización
+          </button>
+        </div>
+        <div id="verification-cards" class="cards"></div>
+        <div class="header-actions">
+          <button id="export-projects-btn" class="action-btn">Exportar Proyectos CSV</button>
+          <button id="export-expenses-btn" class="action-btn">Exportar Gastos CSV</button>
+          <button id="export-incomes-btn" class="action-btn">Exportar Ingresos CSV</button>
+          <button id="clear-expenses-btn" class="action-btn danger" type="button">Eliminar gastos cargados</button>
+          <button id="export-backup-btn" class="action-btn secondary">Exportar Respaldo JSON</button>
+          <button id="import-backup-btn" class="action-btn secondary">Importar Respaldo JSON</button>
+          <input id="import-backup-input" type="file" accept=".json,application/json" hidden />
+        </div>
+      </section>
+    </main>
+
+    <datalist id="project-name-list"></datalist>
+    <datalist id="project-activity-list"></datalist>
+    <datalist id="project-rate-list"></datalist>
+    <datalist id="project-quantity-list"></datalist>
+    <datalist id="project-uf-list"></datalist>
+    <datalist id="project-type-list"></datalist>
+    <datalist id="client-name-list"></datalist>
+    <datalist id="subcategory-list"></datalist>
+    <datalist id="description-list"></datalist>
+    <datalist id="owner-list"></datalist>
+
+    <dialog id="project-modal" class="app-modal wide-modal">
+      <form id="project-form" class="modal-form ui-form ui-form-grid">
+        <h3>Nuevo Proyecto</h3>
+        <input id="project-id" type="hidden" />
+        <div class="ui-form-field">
+          <label class="field-label" for="project-name">Nombre del proyecto</label>
+          <input id="project-name" type="text" list="project-name-list" placeholder="Nombre del proyecto" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-client">Cliente comercial</label>
+          <select id="project-client" required></select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-region">Región</label>
+          <select id="project-region" required>
+            <option value="">Selecciona región</option>
+          </select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-comuna">Comuna</label>
+          <select id="project-comuna" required disabled>
+            <option value="">Selecciona comuna</option>
+          </select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-status">Estado del proyecto</label>
+          <select id="project-status" required>
+            <option value="En ejecución">En ejecución</option>
+            <option value="Terminado">Terminado</option>
+            <option value="Documentación">Documentación</option>
+            <option value="Aprobación cliente">Aprobación cliente</option>
+            <option value="En pausa">En pausa</option>
+            <option value="Suspendido">Suspendido</option>
+          </select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-types-select">Tipo(s) de proyecto</label>
+          <div class="inline-actions">
+            <select id="project-types-select" multiple size="4"></select>
+            <button id="add-project-type-btn" class="action-btn secondary" type="button">Agregar tipo</button>
+          </div>
+        </div>
+        <div id="quick-project-type-inline" class="quick-category-inline" hidden>
+          <div class="ui-form-field">
+            <label class="field-label" for="project-type-name">Nuevo tipo de proyecto</label>
+            <div class="inline-actions">
+              <input id="project-type-name" type="text" placeholder="Ej: Topología" />
+              <button id="project-type-save-btn" class="action-btn secondary" type="button">Agregar</button>
+              <button id="project-type-cancel-btn" class="action-btn secondary" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="start-date">Fecha de inicio</label>
+          <input id="start-date" type="date" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-duration">Duracion (dias)</label>
+          <input id="project-duration" type="number" min="1" step="1" placeholder="Duracion en dias" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="end-date">Fecha de termino</label>
+          <input id="end-date" type="date" readonly required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="project-actual-end-date">Fecha final real (opcional)</label>
+          <input id="project-actual-end-date" type="date" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-cost-center">Centro de costos del cliente (automatico)</label>
+          <input id="client-cost-center" type="text" readonly />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="cost-center">Cuenta del proyecto (automatica)</label>
+          <input id="cost-center" type="text" readonly />
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label">Actividades y tarifas</label>
+          <div class="project-rate-header">
+            <span>Actividad</span>
+            <span>Moneda</span>
+            <span>Tipo</span>
+            <span>Tarifa</span>
+            <span>Cantidad</span>
+            <span>UF</span>
+            <span></span>
+          </div>
+          <div id="project-activities" class="project-rate-items"></div>
+          <button type="button" id="add-project-activity-btn" class="action-btn secondary">Agregar actividad</button>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="budget">Presupuesto total (calculado)</label>
+          <input id="budget" type="text" placeholder="Presupuesto total" readonly required />
+        </div>
+        <div class="ui-form-actions">
+          <button id="close-project-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Proyecto</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="expense-modal" class="app-modal">
+      <form id="expense-form" class="modal-form ui-form ui-form-grid">
+        <h3>Nuevo Gasto</h3>
+        <input id="expense-id" type="hidden" />
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-date">Fecha del gasto</label>
+          <input id="expense-date" type="date" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-due-date">Fecha de vencimiento</label>
+          <input id="expense-due-date" type="date" required />
+        </div>
+        <div id="expense-project-field" class="ui-form-field">
+          <label class="field-label" for="expense-project">Proyecto</label>
+          <select id="expense-project" required></select>
+        </div>
+        <div id="expense-client-field" class="ui-form-field" hidden>
+          <label class="field-label" for="expense-client">Cliente</label>
+          <select id="expense-client"></select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-imputation-type">Imputación contable</label>
+          <select id="expense-imputation-type" required>
+            <option value="PROJECT_ACCOUNT">Cuenta del proyecto</option>
+            <option value="CLIENT_COST_CENTER">Centro de costo del cliente</option>
+          </select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-imputation-target">Cuenta/Centro imputado</label>
+          <input id="expense-imputation-target" type="text" readonly />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-type">Tipo de gasto</label>
+          <select id="expense-type" required>
+            <option value="Factura">Factura</option>
+            <option value="Sueldo">Sueldo</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label" for="expense-category">Categoría</label>
+          <div class="inline-actions">
+            <select id="expense-category" required></select>
+            <button id="add-category-btn" class="action-btn secondary" type="button">Nueva categoría</button>
+          </div>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-subcategory">Subcategoría</label>
+          <input id="expense-subcategory" type="text" list="subcategory-list" placeholder="Subcategoría (ej: Sueldos, PC, Camioneta)" />
+        </div>
+        <div id="quick-category-inline" class="quick-category-inline" hidden>
+          <div class="ui-form-field">
+            <label class="field-label" for="quick-category-name">Crear nueva categoría</label>
+            <div class="inline-actions">
+              <input id="quick-category-name" type="text" placeholder="Nombre de categoría" />
+              <button id="quick-category-save-btn" class="action-btn secondary" type="button">Agregar</button>
+              <button id="quick-category-cancel-btn" class="action-btn secondary" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-description">Descripción</label>
+          <input id="expense-description" type="text" list="description-list" placeholder="Descripción" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-amount">Monto</label>
+          <input id="expense-amount" type="text" inputmode="numeric" placeholder="$ 0" data-currency="CLP" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-owner">Responsable</label>
+          <input id="expense-owner" type="text" list="owner-list" placeholder="Responsable" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-status">Estado</label>
+          <select id="expense-status" required>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Pagado">Pagado</option>
+          </select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="expense-payment-date">Fecha de pago</label>
+          <input id="expense-payment-date" type="date" />
+        </div>
+        <div class="ui-form-actions">
+          <button id="close-expense-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Gasto</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="income-modal" class="app-modal wide-modal">
+      <form id="income-form" class="modal-form ui-form ui-form-grid">
+        <h3>Nuevo Ingreso Cliente</h3>
+        <input id="income-id" type="hidden" />
+        <div class="ui-form-field">
+          <label class="field-label" for="income-date">Fecha de emision</label>
+          <input id="income-date" type="date" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-project">Proyecto</label>
+          <select id="income-project" required></select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-client">Cliente vinculado</label>
+          <input id="income-client" type="text" list="client-name-list" placeholder="Cliente" readonly />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-document">Numero de factura/documento</label>
+          <input id="income-document" type="text" placeholder="N° Factura / Documento" required />
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label" for="income-concept">Concepto</label>
+          <input id="income-concept" type="text" placeholder="Concepto de ingreso" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-amount">Monto</label>
+          <input id="income-amount" type="text" inputmode="numeric" placeholder="$ 0" data-currency="CLP" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-due-date">Fecha de vencimiento</label>
+          <input id="income-due-date" type="date" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-status">Estado</label>
+          <select id="income-status" required>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Parcial">Parcial</option>
+            <option value="Pagado">Pagado</option>
+          </select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-payment-date">Fecha de pago</label>
+          <input id="income-payment-date" type="date" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="income-payment-method">Método de pago</label>
+          <input id="income-payment-method" type="text" placeholder="Método de pago" />
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label" for="income-contact">Responsable del cliente</label>
+          <input id="income-contact" type="text" placeholder="Responsable del cliente" />
+        </div>
+        <div class="ui-form-actions">
+          <button id="close-income-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Ingreso</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="client-modal" class="app-modal wide-modal">
+      <form id="client-form" class="modal-form ui-form ui-form-grid">
+        <h3>Nuevo Cliente Comercial</h3>
+        <input id="client-id" type="hidden" />
+        <div class="ui-form-field">
+          <label class="field-label" for="client-business-name">Razón social / Nombre cliente</label>
+          <input id="client-business-name" type="text" list="client-name-list" placeholder="Razon social / Nombre cliente" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-rut">RUT</label>
+          <input id="client-rut" type="text" placeholder="RUT" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-business-line">Giro comercial</label>
+          <input id="client-business-line" type="text" placeholder="Giro comercial" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-address">Dirección</label>
+          <input id="client-address" type="text" placeholder="Dirección" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-city">Ciudad</label>
+          <input id="client-city" type="text" placeholder="Ciudad" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-email">Email comercial</label>
+          <input id="client-email" type="email" placeholder="Email comercial" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-phone">Teléfono</label>
+          <input id="client-phone" type="text" placeholder="Teléfono" />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="client-contact-name">Nombre contacto</label>
+          <input id="client-contact-name" type="text" placeholder="Nombre contacto" />
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label" for="client-payment-terms">Condición de pago</label>
+          <input id="client-payment-terms" type="text" placeholder="Condición de pago (ej: 30 días)" />
+        </div>
+        <div class="ui-form-actions">
+          <button id="close-client-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Cliente</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="client-rate-modal" class="app-modal wide-modal">
+      <form id="client-rate-form" class="modal-form ui-form ui-form-grid">
+        <h3>Tarifas del cliente</h3>
+        <input id="client-rate-client-id" type="hidden" />
+        <div class="ui-form-field wide-field">
+          <label class="field-label" for="client-rate-client-name">Cliente</label>
+          <input id="client-rate-client-name" type="text" readonly />
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label">Actividades y tarifas</label>
+          <div class="project-rate-header">
+            <span>Actividad</span>
+            <span>Moneda</span>
+            <span>Tipo</span>
+            <span>Tarifa</span>
+            <span>Cantidad</span>
+            <span>UF</span>
+            <span></span>
+          </div>
+          <div id="client-rate-items" class="project-rate-items"></div>
+          <div class="inline-actions">
+            <button type="button" id="add-client-rate-btn" class="action-btn secondary">Agregar actividad</button>
+            <button type="button" id="copy-client-rate-btn" class="action-btn secondary">Copiar desde proyectos</button>
+          </div>
+        </div>
+        <div class="ui-form-actions">
+          <button id="close-client-rate-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Tarifas</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="plan-expense-modal" class="app-modal wide-modal">
+      <form id="plan-expense-form" class="modal-form ui-form ui-form-grid">
+        <h3>Planificar Gasto</h3>
+        <input id="plan-expense-id" type="hidden" />
+        <div class="ui-form-field">
+          <label class="field-label" for="plan-expense-project">Proyecto</label>
+          <select id="plan-expense-project" required></select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="plan-expense-date">Fecha planificada</label>
+          <input id="plan-expense-date" type="date" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="plan-expense-category">Categoría</label>
+          <select id="plan-expense-category" required></select>
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="plan-expense-owner">Responsable</label>
+          <input id="plan-expense-owner" type="text" placeholder="Responsable" />
+        </div>
+        <div class="ui-form-field wide-field">
+          <label class="field-label" for="plan-expense-concept">Concepto del gasto</label>
+          <input id="plan-expense-concept" type="text" placeholder="Concepto del gasto" required />
+        </div>
+        <div class="ui-form-field">
+          <label class="field-label" for="plan-expense-amount">Monto planificado</label>
+          <input id="plan-expense-amount" type="text" inputmode="numeric" placeholder="$ 0" data-currency="CLP" required />
+        </div>
+        <div class="ui-form-actions">
+          <button id="close-plan-expense-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Plan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>window.CONTROL_GASTOS_SCOPE_KEY = "operaciones";</script>
+    <script>window.CONTROL_GASTOS_API_URL = "https://mapsig.cl/aplicaciones/control-gastos/api";</script>
+    <script src="db-client.js?v=20260321-rc2"></script>
+    <script src="regions-comunas.js"></script>
+    <script src="app.js?v=20260321-rc3"></script>
+  </body>
+</html>

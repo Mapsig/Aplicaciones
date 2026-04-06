@@ -1,0 +1,199 @@
+/*
+ * Plantilla visual unificada basada en Gestion de Empalmes.
+ * Aplicada sobre Control Gastos y Zener FTTH PMO.
+ */
+
+:root {
+  --pb-blue-950: #03295f;
+  --pb-blue-900: #0c408a;
+  --pb-blue-700: #1965c0;
+  --pb-blue-100: #e6f1ff;
+  --pb-orange-700: #d56e16;
+  --pb-orange-600: #e97f1f;
+  --pb-orange-400: #ffb258;
+  --pb-ink: #0f2947;
+  --pb-ink-soft: #375273;
+  --pb-line: #cdd9e6;
+  --pb-surface: #ffffff;
+  --pb-shadow: 0 14px 34px rgba(12, 64, 138, 0.12);
+}
+
+body {
+  font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--pb-ink);
+  background:
+    radial-gradient(circle at 6% 10%, rgba(255, 178, 88, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 90% 4%, rgba(25, 101, 192, 0.18) 0%, transparent 35%),
+    linear-gradient(170deg, #f3f8ff, #eef4fc 45%, #f8fbff 100%);
+}
+
+header.container,
+.shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Control Gastos header */
+header.container .header-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  align-items: stretch;
+}
+
+header.container .brand-wrap {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(120deg, rgba(12, 64, 138, 0.98), rgba(9, 51, 109, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(3, 41, 95, 0.28);
+  padding: 0.8rem 1rem;
+}
+
+header.container .brand-logo {
+  width: clamp(230px, 26vw, 340px);
+  height: auto;
+  background: #ffffff;
+  border: 1px solid #d0e0f4;
+  border-radius: 12px;
+  box-shadow: 0 10px 20px rgba(4, 28, 64, 0.2);
+  padding: 0.28rem 0.6rem;
+}
+
+header.container .header-top > div:not(.brand-wrap) {
+  background: var(--pb-surface);
+  border: 1px solid #dce7f4;
+  border-radius: 16px;
+  box-shadow: var(--pb-shadow);
+  padding: 0.85rem 1rem;
+}
+
+header.container h1 {
+  color: var(--pb-blue-950);
+}
+
+header.container p {
+  color: var(--pb-ink-soft);
+}
+
+/* Zener header */
+.top {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(120deg, rgba(12, 64, 138, 0.98), rgba(9, 51, 109, 0.98));
+  box-shadow: 0 18px 40px rgba(3, 41, 95, 0.28);
+}
+
+.top .top-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.top .top-brand-logo {
+  width: clamp(190px, 20vw, 280px);
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #d0e0f4;
+  border-radius: 12px;
+  box-shadow: 0 10px 20px rgba(4, 28, 64, 0.2);
+  padding: 0.24rem 0.52rem;
+}
+
+.top .top-brand-copy h1 {
+  color: #ffffff;
+}
+
+.top .top-brand-copy p {
+  margin: 0.25rem 0 0;
+  color: #d9e9ff;
+  font-size: 0.86rem;
+}
+
+/* Navegacion estilo empalmes */
+.header-nav .nav-link,
+.tabs .tab {
+  border-radius: 999px;
+  border: 1px solid #93b2dc;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--pb-blue-950);
+  font-weight: 700;
+}
+
+.header-nav .nav-link[aria-current="page"],
+.tabs .tab.active {
+  border-color: transparent;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--pb-orange-600), var(--pb-blue-900));
+}
+
+/* Botones unificados */
+.btn,
+button,
+.action-btn {
+  border-radius: 10px;
+}
+
+.btn-primary,
+button:not(.secondary):not(.ghost),
+.action-btn:not(.secondary):not(.ghost):not(.danger),
+#refresh-all {
+  background: linear-gradient(120deg, var(--pb-orange-600), var(--pb-blue-900));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.btn-ghost,
+button.secondary,
+.action-btn.secondary,
+.action-btn.ghost {
+  background: #dfeafb;
+  border: 1px solid #b8cde8;
+  color: var(--pb-blue-950);
+}
+
+/* Superficies */
+.panel,
+.card,
+.dashboard-panel,
+.sidebar-card,
+.data-quality,
+.glass {
+  background: var(--pb-surface);
+  border: 1px solid #dce7f4;
+  border-radius: 18px;
+  box-shadow: var(--pb-shadow);
+}
+
+/* Tablas */
+.table-wrap {
+  border-radius: 12px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th {
+  color: var(--pb-blue-950);
+  background: #f3f8ff;
+}
+
+th,
+td {
+  border-color: #d7e3f2;
+}
+
+@media (max-width: 900px) {
+  .top .top-brand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .top .top-brand-logo {
+    width: min(280px, 78vw);
+  }
+}

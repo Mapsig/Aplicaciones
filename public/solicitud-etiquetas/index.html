@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitud Etiquetas IMS</title>
+  <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260331-ui-refresh1">
+  <link rel="stylesheet" href="./styles.css?v=20260331-ui-refresh1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-box">
+      <img src="/aplicaciones/control-gastos/assets/group-pb-logo.svg" alt="Group PB" class="brand-logo">
+      <div>
+        <h1>Solicitud de Etiquetas IMS</h1>
+        <p>Formulario y base MySQL basados en la planilla de solicitud.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-refresh" class="btn secondary" type="button">Actualizar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="permission-warning" class="card notice hidden"></section>
+    <section id="flash" class="card notice hidden"></section>
+
+    <section id="create-section" class="card">
+      <div class="section-title">
+        <h2>Nueva solicitud</h2>
+        <p>Completa cabecera y líneas. Los datos se guardan en mayúsculas.</p>
+      </div>
+
+      <form id="request-form" novalidate>
+        <div class="form-grid">
+          <label>
+            <span>Nº Orden de Ejecución</span>
+            <input name="order_number" class="uppercase" required maxlength="120" placeholder="ONFC-9-1002020-2026">
+          </label>
+          <label>
+            <span>Fecha / Período</span>
+            <input name="request_period" class="uppercase" required maxlength="80" placeholder="MARZO 2026">
+          </label>
+          <label>
+            <span>Cliente</span>
+            <input name="client_name" class="uppercase" required maxlength="120" value="ON*NET FIBRA">
+          </label>
+          <label>
+            <span>Contratista</span>
+            <input name="contractor_name" class="uppercase" required maxlength="120" value="ZENER">
+          </label>
+          <label>
+            <span>Fabricante</span>
+            <input name="manufacturer_name" class="uppercase" maxlength="120" placeholder="OPCIONAL">
+          </label>
+          <label>
+            <span>Color por defecto</span>
+            <input name="default_color" class="uppercase" maxlength="40" value="AZUL">
+          </label>
+          <label>
+            <span>Observación por defecto</span>
+            <input name="default_observation" class="uppercase" maxlength="255" value="C/PERFORACION">
+          </label>
+          <label>
+            <span>Referencia planilla (hoja)</span>
+            <input name="source_sheet" class="uppercase" maxlength="120" placeholder="ID47230">
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="grid-table" id="items-table">
+            <thead>
+              <tr>
+                <th>LINEA 1</th>
+                <th>LINEA 2</th>
+                <th>LINEA 3</th>
+                <th>CANTIDAD</th>
+                <th>COLOR</th>
+                <th>OBSERVACION</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+          </table>
+        </div>
+
+        <div class="form-actions">
+          <button id="btn-add-row" type="button" class="btn secondary">Agregar línea</button>
+          <button id="btn-submit" type="submit" class="btn primary">Guardar solicitud</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="history-section" class="card">
+      <div class="section-title">
+        <h2>Historial de solicitudes</h2>
+        <p>Consulta rápida de solicitudes y detalle de líneas.</p>
+      </div>
+
+      <div class="history-actions">
+        <label>
+          <span>Límite</span>
+          <select id="history-limit">
+            <option value="30">30</option>
+            <option value="80" selected>80</option>
+            <option value="150">150</option>
+            <option value="300">300</option>
+          </select>
+        </label>
+        <button id="btn-load-history" type="button" class="btn secondary">Cargar historial</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="grid-table" id="history-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Orden</th>
+              <th>Período</th>
+              <th>Cliente</th>
+              <th>Líneas</th>
+              <th>Etiquetas</th>
+              <th>Creado por</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detail-section" class="card hidden">
+      <div class="section-title">
+        <h2>Detalle solicitud <span id="detail-title-id"></span></h2>
+        <p id="detail-subtitle"></p>
+      </div>
+      <div class="table-wrap">
+        <table class="grid-table" id="detail-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>LINEA 1</th>
+              <th>LINEA 2</th>
+              <th>LINEA 3</th>
+              <th>CANTIDAD</th>
+              <th>COLOR</th>
+              <th>OBSERVACION</th>
+            </tr>
+          </thead>
+          <tbody id="detail-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <template id="item-row-template">
+    <tr>
+      <td><input class="uppercase" data-field="line_1" maxlength="180" required></td>
+      <td><input class="uppercase" data-field="line_2" maxlength="180" required></td>
+      <td><input class="uppercase" data-field="line_3" maxlength="180"></td>
+      <td><input type="number" min="1" step="1" data-field="quantity" required value="1"></td>
+      <td><input class="uppercase" data-field="color" maxlength="40" placeholder="AZUL"></td>
+      <td><input class="uppercase" data-field="observation" maxlength="255" placeholder="C/PERFORACION"></td>
+      <td class="cell-actions"><button type="button" class="btn danger" data-action="remove">Quitar</button></td>
+    </tr>
+  </template>
+
+  <script src="./app.js?v=20260323-rc1" defer></script>
+</body>
+</html>

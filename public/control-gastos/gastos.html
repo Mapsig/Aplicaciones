@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consola de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body>
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Consola de Gastos</h1>
+          <p>Revisión rápida de todos los gastos con filtros por proyecto, estado y fecha.</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html" aria-current="page">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html">Mapa de Datos</a>
+            </nav>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <div class="header-tools">
+              <button id="refresh-expenses-page-btn" class="action-btn" type="button">Actualizar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="panel full-width">
+        <h2>Filtros</h2>
+        <p class="section-help">Ajusta criterios y luego usa “Actualizar” para refrescar el contexto de la vista.</p>
+        <div class="filters all-expenses-filters">
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-project">Proyecto</label>
+            <select id="page-filter-project">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-category">Categoría</label>
+            <select id="page-filter-category">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-status">Estado</label>
+            <select id="page-filter-status">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Vencido">Vencido</option>
+              <option value="Pagado">Pagado</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-imputation">Imputación</label>
+            <select id="page-filter-imputation">
+              <option value="">Toda imputación</option>
+              <option value="PROJECT_ACCOUNT">Cuenta del proyecto</option>
+              <option value="CLIENT_COST_CENTER">Centro de costo del cliente</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-date-from">Desde</label>
+            <input id="page-filter-date-from" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-date-to">Hasta</label>
+            <input id="page-filter-date-to" type="date" />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="page-filter-text">Buscar</label>
+            <input id="page-filter-text" type="text" placeholder="Buscar descripción/subcategoría/responsable/imputación" />
+          </div>
+          <button id="page-clear-filters-btn" class="action-btn secondary filter-action" type="button">Limpiar filtros</button>
+        </div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Resumen</h2>
+        <p class="section-help">KPI de la vista actual filtrada para validar total y número de registros.</p>
+        <div id="page-summary-cards" class="cards"></div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Gastos consolidados</h2>
+        <p class="section-help">Revisa una línea de tiempo de gastos y entra al detalle para corregir cualquier registro.</p>
+        <p id="page-total" class="category-total"></p>
+        <div class="table-wrapper">
+          <table id="all-expenses-page-table" class="compact-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Proyecto</th>
+                <th>Detalle</th>
+                <th>Estado</th>
+                <th>Monto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <datalist id="page-edit-subcategory-list"></datalist>
+
+    <dialog id="page-expense-edit-modal" class="app-modal">
+      <form id="page-expense-edit-form" class="modal-form ui-form ui-form-grid">
+        <h3>Editar Gasto</h3>
+        <input id="page-edit-expense-id" type="hidden" />
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-date">Fecha del gasto</label>
+          <input id="page-edit-date" type="date" required />
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-due-date">Fecha de vencimiento</label>
+          <input id="page-edit-due-date" type="date" required />
+        </div>
+
+        <div id="page-edit-project-field" class="ui-form-field">
+          <label class="field-label" for="page-edit-project">Proyecto</label>
+          <select id="page-edit-project" required></select>
+        </div>
+        <div id="page-edit-client-field" class="ui-form-field" hidden>
+          <label class="field-label" for="page-edit-client">Cliente</label>
+          <select id="page-edit-client"></select>
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-imputation-type">Imputación contable</label>
+          <select id="page-edit-imputation-type" required>
+            <option value="PROJECT_ACCOUNT">Cuenta del proyecto</option>
+            <option value="CLIENT_COST_CENTER">Centro de costo del cliente</option>
+          </select>
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-imputation-target">Cuenta/Centro imputado</label>
+          <input id="page-edit-imputation-target" type="text" readonly />
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-type">Tipo de gasto</label>
+          <select id="page-edit-type" required>
+            <option value="Factura">Factura</option>
+            <option value="Sueldo">Sueldo</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-category">Categoría</label>
+          <select id="page-edit-category" required></select>
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-subcategory">Subcategoría</label>
+          <input id="page-edit-subcategory" type="text" list="page-edit-subcategory-list" />
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-description">Descripción</label>
+          <input id="page-edit-description" type="text" required />
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-owner">Responsable</label>
+          <input id="page-edit-owner" type="text" />
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-status">Estado</label>
+          <select id="page-edit-status" required>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Pagado">Pagado</option>
+          </select>
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-payment-date">Fecha de pago</label>
+          <input id="page-edit-payment-date" type="date" />
+        </div>
+
+        <div class="ui-form-field">
+          <label class="field-label" for="page-edit-amount">Monto</label>
+          <input id="page-edit-amount" type="text" inputmode="numeric" placeholder="$ 0" data-currency="CLP" required />
+        </div>
+
+        <div class="ui-form-actions">
+          <button id="page-close-edit-modal-btn" class="action-btn secondary" type="button">Cancelar</button>
+          <button type="submit">Guardar Cambios</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>window.CONTROL_GASTOS_SCOPE_KEY = "gastos";</script>
+    <script>window.CONTROL_GASTOS_API_URL = "https://mapsig.cl/aplicaciones/control-gastos/api";</script>
+    <script src="db-client.js?v=20260321-rc2"></script>
+    <script src="gastos.js"></script>
+  </body>
+</html>

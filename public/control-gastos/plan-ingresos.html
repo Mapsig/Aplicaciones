@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plan de Ingresos Mensual · Control de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body class="executive-dashboard">
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Plan de Ingresos Mensual</h1>
+          <p>Vista dedicada para analizar el plan generado automaticamente desde los proyectos.</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html" aria-current="page">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html">Mapa de Datos</a>
+            </nav>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <div class="header-tools">
+              <button id="refresh-plan-income-btn" class="action-btn" type="button">Actualizar plan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="panel full-width">
+        <h2>Plan mensual de ingresos</h2>
+        <p class="section-help">El plan se calcula automaticamente con las fechas previstas y el presupuesto del proyecto.</p>
+        <div class="dashboard-filters">
+          <label for="dashboard-project-filter">Corte por proyecto:</label>
+          <select id="dashboard-project-filter">
+            <option value="">Todos los proyectos</option>
+          </select>
+        </div>
+        <div class="dashboard-grid">
+          <article class="dashboard-panel panel-wide">
+            <h3>Proyección 24 meses hacia adelante</h3>
+            <div id="monthly-income-plan-chart"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>window.CONTROL_GASTOS_SCOPE_KEY = "plan_ingresos";</script>
+    <script>window.CONTROL_GASTOS_API_URL = "https://mapsig.cl/aplicaciones/control-gastos/api";</script>
+    <script src="db-client.js?v=20260321-rc2"></script>
+    <script src="plan-ingresos.js"></script>
+  </body>
+</html>

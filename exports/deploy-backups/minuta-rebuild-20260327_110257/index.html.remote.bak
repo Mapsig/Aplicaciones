@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control de Empalmes Electricos</title>
+  <link rel="stylesheet" href="styles.css?v=20260327-minuta-t4-5">
+  <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2">
+</head>
+<body>
+  <div class="bg-shape bg-shape-a"></div>
+  <div class="bg-shape bg-shape-b"></div>
+
+  <header class="app-header">
+    <div class="brand-wrap">
+      <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA">
+      <div class="brand-copy">
+        <h1>Control de Ampliaciones de Empalmes</h1>
+        <p>Registro de casos, control de tiempos y seguimiento de plazos.</p>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Secciones de la aplicacion">
+      <button type="button" class="nav-btn is-active" data-nav-view="dashboard">Dashboard</button>
+      <button type="button" class="nav-btn" data-nav-view="seguimiento">Seguimiento de estados</button>
+      <button type="button" class="nav-btn" data-nav-view="calendario">Calendario</button>
+      <button type="button" class="nav-btn" data-nav-view="minuta">Minuta ejecutiva</button>
+      <button type="button" class="nav-btn" data-nav-view="ingreso">Ingreso de casos</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section id="view-dashboard" class="view is-active">
+      <section class="panel summary-panel">
+        <div class="chart-header">
+          <h2>Dashboard visual</h2>
+          <p class="chart-note">Resumen en barras verticales de gestion y estados.</p>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>Carga operativa</h3>
+            <div class="rect-chart" id="chart-resumen"></div>
+          </article>
+          <article class="chart-card">
+            <h3>Casos por estado</h3>
+            <div class="rect-chart" id="chart-estados"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="list-toolbar">
+          <h2>Casos registrados</h2>
+          <div class="toolbar-controls">
+            <input type="search" id="search" placeholder="Buscar por codigo, solicitud, nro cliente, cliente, empresa o responsable">
+            <select id="filter-estado">
+              <option value="">Todos los estados</option>
+              <option value="En proceso de Ingreso">En proceso de Ingreso</option>
+              <option value="Ingresado">Ingresado</option>
+              <option value="Observado">Observado</option>
+              <option value="Factibilidad">Factibilidad</option>
+              <option value="Presupuesto">Presupuesto</option>
+              <option value="En cordinacion">En cordinacion</option>
+              <option value="Conectado">Conectado</option>
+            </select>
+            <button type="button" class="btn btn-ghost" id="clear-dashboard-filters">Limpiar filtros</button>
+            <button type="button" class="btn btn-primary" id="open-form">Nuevo caso</button>
+            <button type="button" class="btn btn-ghost" id="export-csv">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="monday-table">
+            <thead>
+              <tr>
+                <th>Codigo</th>
+                <th>Nro solicitud</th>
+                <th>Nro cliente</th>
+                <th>Cliente</th>
+                <th>Empresa electrica</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>T4 requerido</th>
+                <th>Responsable</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cases-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </section>
+
+    <section id="view-seguimiento" class="view" hidden>
+      <section class="panel history-panel">
+        <div class="list-toolbar">
+          <h2>Seguimiento de cambios de estado</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="monday-table history-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Codigo</th>
+                <th>Nro solicitud</th>
+                <th>Cliente</th>
+                <th>Estado anterior</th>
+                <th>Estado nuevo</th>
+                <th>Evolución</th>
+                <th>Proximo estado esperado</th>
+                <th>Fecha objetivo cambio</th>
+                <th>Cumplimiento</th>
+              </tr>
+            </thead>
+            <tbody id="status-history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel workflow-panel compact-panel">
+        <div class="list-toolbar">
+          <h2>Mover estados</h2>
+          <div class="toolbar-controls">
+            <label class="toggle-inline">
+              <input type="checkbox" id="show-transitions-only">
+              <span>Solo con transición</span>
+            </label>
+            <button type="button" class="btn btn-ghost" id="refresh-status-moves">Refrescar lista</button>
+          </div>
+        </div>
+        <div class="table-wrap compact-table-wrap">
+          <table class="monday-table transition-table">
+            <thead>
+              <tr>
+                <th>Codigo</th>
+                <th>Nro solicitud</th>
+                <th>Cliente</th>
+                <th>Estado actual</th>
+                <th>Nuevo estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="status-moves-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel workflow-panel compact-panel">
+        <div class="list-toolbar">
+          <h2>Configuracion de estados y plazos</h2>
+          <div class="toolbar-controls">
+            <button type="button" class="btn btn-ghost" id="add-workflow-row">Agregar tramo</button>
+            <button type="button" class="btn btn-primary" id="save-workflow">Guardar configuracion</button>
+            <button type="button" class="btn btn-ghost" id="reset-workflow">Restablecer base</button>
+          </div>
+        </div>
+        <div class="table-wrap compact-table-wrap">
+          <table class="monday-table workflow-table">
+            <thead>
+              <tr>
+                <th>Estado actual</th>
+                <th>Proximo estado</th>
+                <th>Plazo (dias)</th>
+                <th>Accion</th>
+              </tr>
+            </thead>
+            <tbody id="workflow-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-calendario" class="view" hidden>
+      <section class="panel calendar-panel">
+        <div class="list-toolbar">
+          <h2>Calendario de entregas</h2>
+          <div class="toolbar-controls calendar-toolbar-controls">
+            <button type="button" class="btn btn-ghost" id="calendar-prev-month">‹</button>
+            <button type="button" class="btn btn-ghost" id="calendar-today">Hoy</button>
+            <span id="calendar-month-label" class="calendar-month-label" aria-live="polite"></span>
+            <button type="button" class="btn btn-ghost" id="calendar-next-month">›</button>
+            <label class="calendar-filter-label">
+              Estado:
+              <select id="calendar-state-filter">
+                <option value="all">Todas</option>
+                <option value="open">Abiertas</option>
+                <option value="closed">Cerradas</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="calendar-frame">
+          <div class="calendar-weekdays">
+            <span>Lun</span>
+            <span>Mar</span>
+            <span>Mié</span>
+            <span>Jue</span>
+            <span>Vie</span>
+            <span>Sáb</span>
+            <span>Dom</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
+
+        <div class="calendar-unscheduled-section">
+          <h3>Casos sin fecha de entrega</h3>
+          <div class="table-wrap">
+            <table class="monday-table calendar-unscheduled-table">
+              <thead>
+                <tr>
+                  <th>Codigo</th>
+                  <th>Nro solicitud</th>
+                  <th>Cliente</th>
+                  <th>Empresa electrica</th>
+                  <th>Estado</th>
+                  <th>Fecha solicitud</th>
+                  <th>Plazo dias</th>
+                </tr>
+              </thead>
+              <tbody id="calendar-unscheduled-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-minuta" class="view" hidden>
+      <section class="panel minute-panel">
+        <div class="list-toolbar">
+          <h2>Minuta Ejecutiva de Reunion</h2>
+          <div class="toolbar-controls">
+            <input type="search" id="minute-search" placeholder="Buscar por codigo, solicitud, cliente o responsable">
+            <select id="minute-filter-estado">
+              <option value="">Todos los estados</option>
+              <option value="En proceso de Ingreso">En proceso de Ingreso</option>
+              <option value="Ingresado">Ingresado</option>
+              <option value="Observado">Observado</option>
+              <option value="Factibilidad">Factibilidad</option>
+              <option value="Presupuesto">Presupuesto</option>
+              <option value="En cordinacion">En cordinacion</option>
+              <option value="Conectado">Conectado</option>
+            </select>
+          </div>
+        </div>
+        <p class="form-note">Completa estado informado, acciones y fechas de compromiso para cada ampliacion.</p>
+
+        <form id="minute-form">
+          <div class="grid three">
+            <label>
+              Ampliacion / Caso *
+              <select id="minute-case-id" name="minuteCaseId">
+                <option value="">Seleccionar caso</option>
+              </select>
+            </label>
+            <label>
+              Fecha reunion
+              <input type="date" id="minute-meeting-date" name="minuteMeetingDate">
+            </label>
+            <label>
+              Estado informado
+              <input type="text" id="minute-reported-status" name="minuteReportedStatus" maxlength="120" placeholder="Estado presentado en reunion">
+            </label>
+          </div>
+          <div class="grid two">
+            <label>
+              Accion a tomar
+              <textarea id="minute-action-plan" name="minuteActionPlan" rows="2" maxlength="500" placeholder="Acciones comprometidas para esta ampliacion"></textarea>
+            </label>
+            <label>
+              Comentario ejecutivo
+              <textarea id="minute-executive-note" name="minuteExecutiveNote" rows="2" maxlength="500" placeholder="Riesgo, bloqueo o mensaje clave"></textarea>
+            </label>
+          </div>
+          <div class="grid two">
+            <label>
+              Fecha compromiso
+              <input type="date" id="minute-commitment-date" name="minuteCommitmentDate">
+            </label>
+            <label>
+              Responsable compromiso
+              <input type="text" id="minute-action-owner" name="minuteActionOwner" maxlength="120" placeholder="Nombre responsable">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="minute-save-btn">Guardar minuta</button>
+            <button type="button" class="btn btn-ghost" id="minute-clear-btn">Limpiar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel minute-panel">
+        <div class="list-toolbar">
+          <h2>Resumen Ejecutivo por Ampliacion</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="monday-table minute-table">
+            <thead>
+              <tr>
+                <th>Codigo</th>
+                <th>Nro solicitud</th>
+                <th>Cliente</th>
+                <th>Estado actual</th>
+                <th>Estado informado</th>
+                <th>Accion comprometida</th>
+                <th>Fecha compromiso</th>
+                <th>Responsable</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="minute-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-ingreso" class="view" hidden>
+      <section class="panel form-panel">
+        <h2 id="form-title">Nuevo caso</h2>
+        <p class="form-note">Completa la informacion tecnica y administrativa del caso.</p>
+        <form id="case-form">
+          <div class="grid three">
+            <label>
+              Codigo (automatico) *
+              <input type="text" id="codigo" name="codigo" required maxlength="40" placeholder="EMP-2026-0001" readonly>
+            </label>
+            <label>
+              Numero de solicitud *
+              <input type="text" id="numeroSolicitud" name="numeroSolicitud" required maxlength="40" placeholder="SOL-2026-0001">
+            </label>
+            <label>
+              Tipo de ampliacion *
+              <select id="tipo" name="tipo" required>
+                <option value="">Seleccionar</option>
+                <option value="Aumento de potencia">Aumento de potencia</option>
+                <option value="Cambio monofasico-trifasico">Cambio monofasico-trifasico</option>
+                <option value="Aumento de capacidad">Aumento de capacidad</option>
+                <option value="Modificacion de acometida">Modificacion de acometida</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>
+              Cliente *
+              <input type="text" id="cliente" name="cliente" required maxlength="80" placeholder="Nombre o razon social">
+            </label>
+            <label>
+              Numero de cliente
+              <input type="text" id="numeroCliente" name="numeroCliente" maxlength="40" placeholder="NC-000123">
+            </label>
+            <label>
+              Empresa electrica concesionaria *
+              <input type="text" id="empresaElectrica" name="empresaElectrica" list="empresasConcesionarias" required placeholder="Seleccionar o escribir">
+            </label>
+            <label>
+              Responsable
+              <input type="text" id="responsable" name="responsable" maxlength="60" placeholder="Tecnico o cuadrilla">
+            </label>
+          </div>
+
+          <div class="grid four">
+            <label>
+              Calle
+              <input type="text" id="calle" name="calle" maxlength="80" placeholder="Ej: Av. Providencia">
+            </label>
+            <label>
+              Numero
+              <input type="text" id="numero" name="numero" maxlength="20" placeholder="Ej: 1234">
+            </label>
+            <label>
+              Region
+              <select id="region" name="region">
+                <option value="">Seleccionar region</option>
+              </select>
+            </label>
+            <label>
+              Comuna / Ciudad
+              <select id="comunaCiudad" name="comunaCiudad">
+                <option value="">Seleccionar comuna</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid four">
+            <label>
+              Fecha solicitud *
+              <input type="date" id="fechaSolicitud" name="fechaSolicitud" required>
+            </label>
+            <label>
+              Plazo (dias) *
+              <input type="number" id="plazoDias" name="plazoDias" min="1" max="365" required value="15">
+            </label>
+            <label>
+              Fecha necesitada por cliente
+              <input type="date" id="fechaNecesitadaCliente" name="fechaNecesitadaCliente">
+            </label>
+            <label>
+              T4 requerido
+              <input type="date" id="t4Requerido" name="t4Requerido">
+            </label>
+            <label>
+              Estado *
+              <select id="estado" name="estado" required>
+                <option>En proceso de Ingreso</option>
+                <option>Ingresado</option>
+                <option>Observado</option>
+                <option>Factibilidad</option>
+                <option>Presupuesto</option>
+                <option>En cordinacion</option>
+                <option>Conectado</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>
+              Inicio planificado (automatico)
+              <input type="date" id="inicioPlanificado" name="inicioPlanificado" readonly>
+            </label>
+            <label>
+              Fin planificado (automatico)
+              <input type="date" id="finPlanificado" name="finPlanificado" readonly>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>
+              Inicio real
+              <input type="datetime-local" id="inicioReal" name="inicioReal">
+            </label>
+            <label>
+              Fin real
+              <input type="datetime-local" id="finReal" name="finReal">
+            </label>
+          </div>
+
+          <div id="factibilidad-files-wrap" class="factibilidad-files-wrap">
+            <h3>Cartas de factibilidad (PDF)</h3>
+            <label>
+              Adjuntar uno o varios PDF
+              <input type="file" id="factibilidadPdfFiles" name="factibilidadPdfFiles" accept="application/pdf,.pdf" multiple>
+              <small class="form-note">Formato PDF, hasta 20 MB por archivo.</small>
+            </label>
+            <div id="factibilidad-files-list" class="factibilidad-files-list">Sin cartas cargadas para este caso.</div>
+          </div>
+
+          <label>
+            Observaciones
+            <textarea id="observaciones" name="observaciones" rows="3" maxlength="500" placeholder="Detalles tecnicos, riesgos, bloqueos, etc."></textarea>
+            <small id="observaciones-help" class="form-note">Al guardar, el texto se agrega al historial.</small>
+          </label>
+          <div id="observaciones-historial-wrap" class="observations-wrap">
+            <h3>Historial de observaciones</h3>
+            <div id="observaciones-historial" class="observations-list">Sin historial para este caso.</div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="save-btn">Guardar caso</button>
+            <button type="button" class="btn btn-ghost" id="cancel-edit" hidden>Cancelar edicion</button>
+            <button type="button" class="btn btn-ghost" id="go-dashboard">Volver al dashboard</button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <tr>
+      <td data-col="codigo"></td>
+      <td data-col="numeroSolicitud"></td>
+      <td data-col="numeroCliente"></td>
+      <td data-col="cliente"></td>
+      <td data-col="empresaElectrica"></td>
+      <td data-col="tipo"></td>
+      <td data-col="estado"></td>
+      <td data-col="t4Requerido"></td>
+      <td data-col="responsable"></td>
+      <td data-col="acciones"></td>
+    </tr>
+  </template>
+
+  <datalist id="empresasConcesionarias">
+    <option value="CGE"></option>
+    <option value="Enel Distribucion Chile"></option>
+    <option value="Chilquinta"></option>
+    <option value="SAESA"></option>
+    <option value="Frontel"></option>
+    <option value="Luz Osorno"></option>
+    <option value="CONAFE"></option>
+    <option value="Litoral"></option>
+    <option value="EMELARI"></option>
+    <option value="ELIQSA"></option>
+    <option value="ELECDA"></option>
+    <option value="EMELAT"></option>
+    <option value="EMELCA"></option>
+    <option value="EEPA"></option>
+    <option value="EEC"></option>
+    <option value="TIL-TIL"></option>
+    <option value="EDECSA"></option>
+    <option value="Luz Andes"></option>
+    <option value="Luzlinares"></option>
+    <option value="Luzparral"></option>
+    <option value="CEC (Curico)"></option>
+    <option value="CODINER"></option>
+    <option value="Coopelan"></option>
+    <option value="Copelec"></option>
+    <option value="Coelcha"></option>
+    <option value="Socoepa"></option>
+    <option value="Cooprel"></option>
+    <option value="CRELL"></option>
+    <option value="Coopersol"></option>
+    <option value="Mataquito"></option>
+  </datalist>
+
+  <script src="assets/geo-chile.js"></script>
+  <script src="app.js?v=20260327-minuta-t4-5"></script>
+</body>
+</html>
+

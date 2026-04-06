@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seguimiento · Control de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body class="executive-dashboard">
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Seguimiento Operativo</h1>
+          <p>Vista tipo Monday para controlar estados de proyectos e ingresos planificados.</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html" aria-current="page">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html">Mapa de Datos</a>
+            </nav>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <div class="header-tools">
+              <button id="refresh-tracking-btn" class="action-btn" type="button">Actualizar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="panel full-width">
+        <h2>Ajustes de Seguimiento</h2>
+        <p class="section-help">Personaliza el workflow de ingresos y la ventana de alertas del tablero ejecutivo.</p>
+        <div class="ui-form-grid tracking-settings">
+          <div class="ui-form-field">
+            <label class="field-label" for="tracking-alert-days">Ventana de alertas (días)</label>
+            <input id="tracking-alert-days" type="number" min="1" step="1" placeholder="Ej: 7" />
+          </div>
+          <div class="ui-form-field wide-field">
+            <label class="field-label" for="tracking-income-workflow">Workflow ingresos (separado por coma)</label>
+            <input
+              id="tracking-income-workflow"
+              type="text"
+              placeholder="Previsto, A facturar, Facturado, Cobrado"
+            />
+          </div>
+        </div>
+        <div class="inline-actions tracking-actions">
+          <button id="save-tracking-settings-btn" class="action-btn" type="button">Guardar ajustes</button>
+          <button id="reset-tracking-settings-btn" class="action-btn secondary" type="button">Restaurar</button>
+        </div>
+        <div class="filters tracking-filters">
+          <div class="filter-field">
+            <label class="field-label" for="tracking-filter-client">Cliente</label>
+            <select id="tracking-filter-client">
+              <option value="">Todos los clientes</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="tracking-filter-project">Proyecto</label>
+            <select id="tracking-filter-project">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="tracking-filter-income-status">Estado ingreso</label>
+            <select id="tracking-filter-income-status">
+              <option value="">Todos los estados</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="tracking-filter-text">Buscar</label>
+            <input id="tracking-filter-text" type="search" placeholder="Nombre, hito, cliente..." />
+          </div>
+          <button id="clear-tracking-filters-btn" class="action-btn secondary filter-action" type="button">
+            Limpiar filtros
+          </button>
+        </div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Proyectos por estado</h2>
+        <p class="section-help">Mueve los proyectos entre estados para reflejar la situación operativa.</p>
+        <div id="project-board" class="kanban-board compact-board"></div>
+      </section>
+
+      <section class="panel full-width">
+        <h2>Workflow de ingresos previstos</h2>
+        <p class="section-help">Avanza los hitos de facturación para controlar el ciclo de ingresos.</p>
+        <div id="income-board" class="kanban-board compact-board"></div>
+      </section>
+    </main>
+
+    <script>window.CONTROL_GASTOS_SCOPE_KEY = "seguimiento";</script>
+    <script>window.CONTROL_GASTOS_API_URL = "https://mapsig.cl/aplicaciones/control-gastos/api";</script>
+    <script src="db-client.js?v=20260321-rc2"></script>
+    <script src="seguimiento.js"></script>
+  </body>
+</html>

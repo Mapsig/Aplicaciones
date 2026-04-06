@@ -1,0 +1,80 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/state-store.php';
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if ($method === 'OPTIONS') {
+    send_json(['ok' => true], 204);
+}
+
+if ($method !== 'PUT') {
+    send_json([
+        'ok' => false,
+        'error' => 'Metodo no permitido.',
+    ], 405);
+}
+
+$rawBody = file_get_contents('php://input');
+$decoded = json_decode((string) $rawBody, true);
+
+if (!is_array($decoded)) {
+    send_json([
+        'ok' => false,
+        'error' => 'Payload invalido.',
+    ], 400);
+}
+
+$caseId = trim((string) ($decoded['caseId'] ?? ''));
+if ($caseId === '') {
+    send_json([
+        'ok' => false,
+        'error' => "El campo 'caseId' es obligatorio.",
+    ], 400);
+}
+
+$minutePayload = [
+    'minutaFechaReunion' => trim((string) ($decoded['minutaFechaReunion'] ?? '')),
+    'minutaEstadoInformado' => trim((string) ($decoded['minutaEstadoInformado'] ?? '')),
+    'minutaAccion' => trim((string) ($decoded['minutaAccion'] ?? '')),
+    'minutaComentario' => trim((string) ($decoded['minutaComentario'] ?? '')),
+    'minutaFechaCompromiso' => trim((string) ($decoded['minutaFechaCompromiso'] ?? '')),
+    'minutaResponsable' => trim((string) ($decoded['minutaResponsable'] ?? '')),
+];
+
+try {
+    $pdo = empalmes_pdo();
+    empalmes_require_scope($pdo, 'reportes', 'edit');
+    empalmes_ensure_storage_schema($pdo);
+    empalmes_seed_if_empty($pdo);
+
+    $updated = empalmes_write_case_minute($pdo, $caseId, $minutePayload, 'put_minute');
+    if (!$updated) {
+        send_json([
+            'ok' => false,
+            'error' => 'Caso no encontrado para registrar minuta.',
+        ], 404);
+    }
+
+    send_json([
+        'ok' => true,
+        'caseId' => $caseId,
+    ]);
+} catch (Throwable $exception) {
+    $errorMessage = $exception->getMessage();
+    $errorLower = strtolower($errorMessage);
+    $statusCode = (
+        str_contains($errorLower, 'permiso')
+        || str_contains($errorLower, 'sesion')
+        || str_contains($errorLower, 'iniciar sesion')
+        || str_contains($errorLower, 'usuario')
+    ) ? 403 : 500;
+    send_json([
+        'ok' => false,
+        'error' => $errorMessage,
+    ], $statusCode);
+}
+
+

@@ -1,0 +1,5 @@
+RewriteEngine On
+
+RewriteRule ^health/?$ health.php [QSA,L]
+RewriteRule ^state/?$ state.php [QSA,L]
+RewriteRule ^policy/?$ policy.php [QSA,L]

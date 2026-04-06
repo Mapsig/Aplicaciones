@@ -1,0 +1,7 @@
+RewriteEngine On
+
+# If a real file/folder does not exist, send requests to index.php.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+

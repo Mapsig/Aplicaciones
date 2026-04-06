@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendario de Control · Control de Gastos</title>
+    <link rel="stylesheet" href="styles.css?v=20260331-ui-refresh1" />
+    <link rel="stylesheet" href="../assets/pb-empalmes-template.css?v=20260321-brand2" />
+  </head>
+  <body class="executive-dashboard">
+    <header class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img class="brand-logo" src="assets/group-pb-logo.svg" alt="Group PB Telecom SpA" />
+        </div>
+        <div>
+          <h1>Calendario de Control</h1>
+          <p>Fechas clave de termino de proyectos, facturación prevista y vencimientos de gastos.</p>
+          <div class="header-actions">
+            <nav class="header-nav" aria-label="Navegación principal">
+              <a class="action-btn secondary link-btn nav-link" href="index.html">Dashboard</a>
+              <a class="action-btn secondary link-btn nav-link" href="plan-ingresos.html">Plan Ingresos</a>
+              <a class="action-btn secondary link-btn nav-link" href="calendario.html" aria-current="page">Calendario</a>
+              <a class="action-btn secondary link-btn nav-link" href="operaciones.html">Gestión Operativa</a>
+              <a class="action-btn secondary link-btn nav-link" href="gastos.html">Lista de Gastos</a>
+              <a class="action-btn secondary link-btn nav-link" href="seguimiento.html">Seguimiento</a>
+              <a class="action-btn secondary link-btn nav-link" href="modelo-datos.html">Mapa de Datos</a>
+            </nav>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <div class="header-tools">
+              <button id="calendar-prev" class="action-btn secondary" type="button">Mes anterior</button>
+              <button id="calendar-today" class="action-btn secondary" type="button">Hoy</button>
+              <button id="calendar-next" class="action-btn secondary" type="button">Mes siguiente</button>
+              <button id="refresh-calendar-btn" class="action-btn" type="button">Actualizar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="panel full-width">
+        <div class="calendar-toolbar">
+          <div>
+            <h2 id="calendar-month-label">Mes</h2>
+            <p class="section-help">Filtro por proyecto y detalle diario de eventos.</p>
+          </div>
+          <div class="dashboard-filters">
+            <label for="dashboard-project-filter">Corte por proyecto:</label>
+            <select id="dashboard-project-filter">
+              <option value="">Todos los proyectos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calendar-legend">
+          <span class="event-chip event-project">Termino proyecto</span>
+          <span class="event-chip event-income">Facturación prevista</span>
+          <span class="event-chip event-income-real">Facturación real</span>
+          <span class="event-chip event-income-due">Vencimiento factura</span>
+          <span class="event-chip event-expense">Vencimiento gasto</span>
+          <span class="event-chip event-overdue">Vencido</span>
+        </div>
+
+        <div class="calendar-month-picker">
+          <label for="calendar-month-select">Mes</label>
+          <select id="calendar-month-select"></select>
+          <label for="calendar-year-select">Año</label>
+          <select id="calendar-year-select"></select>
+        </div>
+
+        <div id="calendar-month-strip" class="calendar-month-strip"></div>
+
+        <div id="calendar-grid" class="calendar-grid"></div>
+
+        <div class="calendar-day-panel">
+          <h3 id="calendar-day-title">Detalle del día</h3>
+          <div id="calendar-day-events" class="calendar-day-events"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>window.CONTROL_GASTOS_SCOPE_KEY = "calendario";</script>
+    <script>window.CONTROL_GASTOS_API_URL = "https://mapsig.cl/aplicaciones/control-gastos/api";</script>
+    <script src="db-client.js?v=20260321-rc2"></script>
+    <script src="calendario.js"></script>
+  </body>
+</html>
